@@ -1,4 +1,4 @@
-<img width="4785" height="1984" alt="logo-light" src="https://github.com/user-attachments/assets/94878041-ccdf-463d-8e05-f905477725f9" />
+<img width="4785" height="1984" alt="logo-dark" src="https://github.com/user-attachments/assets/705cb6f4-d924-4e7d-83ee-80d22d40c821" />
 
 
 ## Project Structure
