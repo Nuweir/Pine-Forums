@@ -1,6 +1,4 @@
-
-https://github.com/user-attachments/assets/eccbfc7d-aba5-4c2d-a3b3-5ca5a156256d
-
+<img width="800" height="360" alt="ezgif-67e0b0f1f958b760" src="https://github.com/user-attachments/assets/eb4ba6ae-65c3-41d1-b717-1b69fd2085b2" />
 
 
 
