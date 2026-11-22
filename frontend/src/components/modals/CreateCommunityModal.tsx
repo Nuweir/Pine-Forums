@@ -57,7 +57,7 @@ export const CreateCommunityModal: React.FC = () => {
 
   if (!createCommunityModalOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     const flairs = flairsInput
@@ -65,12 +65,12 @@ export const CreateCommunityModal: React.FC = () => {
       .map((s) => s.trim())
       .filter(Boolean);
     const cleanCategory = selectedTopic.trim();
-    const res = createCommunity(name, description, flairs, cleanCategory, privacyType);
+    const res = await createCommunity(name, description, flairs, cleanCategory, privacyType);
     if (!res.ok) {
       setError(res.error || 'Could not create community');
       return;
     }
-    const cleanName = name.trim().replace(/^p\//i, '').replace(/[^a-zA-Z0-9_]/g, '');
+    const cleanName = name.trim().replace(/^p\//i, '').replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
     setName('');
     setDescription('');
     setCreateCommunityModalOpen(false);

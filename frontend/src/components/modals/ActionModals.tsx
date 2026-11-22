@@ -329,8 +329,8 @@ export const ActionModals: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    const created = crosspostPost(
+                  onClick={async () => {
+                    const created = await crosspostPost(
                       crosspostTarget.id,
                       crosspostComm,
                       crosspostTitle || crosspostTarget.title

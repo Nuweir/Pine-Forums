@@ -893,7 +893,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             type="button"
             onClick={() => handleVote(1)}
             aria-label="Upvote"
-            className="h-full pr-1.5 flex items-center justify-center hover:opacity-75 cursor-pointer"
+            className="h-full pr-1.5 flex items-center justify-center hover:opacity-75 transition-transform duration-150 active:scale-90 cursor-pointer"
           >
             <UpvoteIcon size={12} filled={post.userVote === 1} />
           </button>
@@ -902,7 +902,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             type="button"
             onClick={() => handleVote(-1)}
             aria-label="Downvote"
-            className="h-full pl-1.5 flex items-center justify-center hover:opacity-75 cursor-pointer"
+            className="h-full pl-1.5 flex items-center justify-center hover:opacity-75 transition-transform duration-150 active:scale-90 cursor-pointer"
           >
             <DownvoteIcon size={12} filled={post.userVote === -1} />
           </button>
@@ -912,7 +912,7 @@ export const PostCard: React.FC<PostCardProps> = ({
         <Link
           to={postUrl}
           onClick={() => recordRecentPost(post.id)}
-          className="inline-flex items-center justify-center gap-2 min-w-[76px] h-8 px-3 rounded-full border text-[10px] font-normal transition-opacity hover:opacity-80"
+          className="inline-flex items-center justify-center gap-2 min-w-[76px] h-8 px-3 rounded-full border text-[10px] font-normal transition-all duration-150 hover:opacity-80 active:scale-[0.98]"
           style={{
             backgroundColor: 'var(--bg-action-pill)',
             borderColor: 'var(--border-action-pill)',
@@ -931,7 +931,7 @@ export const PostCard: React.FC<PostCardProps> = ({
           }
           title="Give Award"
           aria-label="Give Award"
-          className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border text-[10px] font-normal transition-opacity hover:opacity-80 cursor-pointer"
+          className="hidden sm:inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border text-[10px] font-normal transition-all duration-150 hover:opacity-80 active:scale-[0.98] cursor-pointer"
           style={{
             backgroundColor: 'var(--bg-action-pill)',
             borderColor: 'var(--border-action-pill)',
@@ -950,7 +950,7 @@ export const PostCard: React.FC<PostCardProps> = ({
           onClick={() => setCrosspostTarget(post)}
           title="Repost to community"
           aria-label="Repost"
-          className="hidden sm:inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border text-[10px] font-normal transition-opacity hover:opacity-80 cursor-pointer"
+          className="hidden sm:inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border text-[10px] font-normal transition-all duration-150 hover:opacity-80 active:scale-[0.98] cursor-pointer"
           style={{
             backgroundColor: 'var(--bg-action-pill)',
             borderColor: 'var(--border-action-pill)',
@@ -967,7 +967,7 @@ export const PostCard: React.FC<PostCardProps> = ({
         <button
           type="button"
           onClick={handleShare}
-          className="inline-flex items-center justify-center gap-1.5 min-w-[72px] h-8 px-3 rounded-full border text-[10px] font-normal transition-opacity hover:opacity-80 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 min-w-[72px] h-8 px-3 rounded-full border text-[10px] font-normal transition-all duration-150 hover:opacity-80 active:scale-[0.98] cursor-pointer"
           style={{
             backgroundColor: 'var(--bg-action-pill)',
             borderColor: 'var(--border-action-pill)',
@@ -982,7 +982,7 @@ export const PostCard: React.FC<PostCardProps> = ({
         <button
           type="button"
           onClick={() => setAiOpen((o) => !o)}
-          className="inline-flex items-center justify-center gap-1.5 sm:min-w-[104px] h-8 px-3 rounded-full border text-[11px] font-medium transition-opacity hover:opacity-85 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 sm:min-w-[104px] h-8 px-3 rounded-full border text-[11px] font-medium transition-all duration-150 hover:opacity-85 active:scale-[0.98] cursor-pointer"
           style={{
             backgroundColor: aiOpen ? 'var(--accent-tint)' : 'var(--ai-bg)',
             borderColor: aiOpen ? 'var(--ai-secondary)' : 'var(--ai-border)',

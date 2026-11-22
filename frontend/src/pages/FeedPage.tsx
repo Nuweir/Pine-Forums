@@ -37,7 +37,11 @@ const EXPLORE_CATEGORIES = [
 export const FeedPage: React.FC<FeedPageProps> = ({ mode }) => {
   const { slug } = useParams<{ slug?: string }>();
   const {
+    isBootstrapping,
     posts,
+    hasMorePosts,
+    isLoadingMorePosts,
+    loadMorePosts,
     communities,
     joinedCommunities,
     toggleJoinCommunity,
@@ -54,7 +58,6 @@ export const FeedPage: React.FC<FeedPageProps> = ({ mode }) => {
   const [exploreCategory, setExploreCategory] = useState('All');
   const [showAllExplore, setShowAllExplore] = useState(false);
   const [newsTopic, setNewsTopic] = useState('All');
-  const [visibleCount, setVisibleCount] = useState(6);
   const feedRef = useRef<HTMLDivElement>(null);
 
   const activeCustomFeed = useMemo(
@@ -121,8 +124,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({ mode }) => {
     );
   }, [communities, exploreCategory]);
 
-  const visiblePosts = filteredAndSorted.slice(0, visibleCount);
-  const hasMore = visibleCount < filteredAndSorted.length;
+  const visiblePosts = filteredAndSorted;
 
   return (
     <div ref={feedRef} className="w-full max-w-[732px] mx-auto pt-2 md:pt-4 pb-24 md:pb-12">
@@ -491,7 +493,28 @@ export const FeedPage: React.FC<FeedPageProps> = ({ mode }) => {
       </div>
 
       {/* Feed Stream */}
-      {visiblePosts.length === 0 ? (
+      {isBootstrapping && visiblePosts.length === 0 ? (
+        <div className="px-4 py-4 space-y-3">
+          {[0, 1, 2].map((idx) => (
+            <div
+              key={idx}
+              className="rounded-2xl border p-4 space-y-3 animate-pulse"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-hairline)',
+              }}
+            >
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full" style={{ backgroundColor: 'var(--border-hairline)' }} />
+                <div className="h-3 w-32 rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+              </div>
+              <div className="h-4 w-3/4 rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+              <div className="h-3 w-full rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+              <div className="h-3 w-2/3 rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+            </div>
+          ))}
+        </div>
+      ) : visiblePosts.length === 0 ? (
         <div className="px-4 py-12 text-center">
           <p className="font-serif-display text-lg font-bold mb-1">No posts here yet</p>
           <p className="text-[13px] mb-4" style={{ color: 'var(--text-secondary)' }}>
@@ -515,19 +538,20 @@ export const FeedPage: React.FC<FeedPageProps> = ({ mode }) => {
       )}
 
       {/* Pagination */}
-      {hasMore && (
+      {hasMorePosts && (
         <div className="px-4 pt-6 flex justify-center">
           <button
             type="button"
-            onClick={() => setVisibleCount((c) => c + 5)}
-            className="h-9 px-6 rounded-full border text-[13px] font-semibold hover:opacity-85 cursor-pointer"
+            disabled={isLoadingMorePosts}
+            onClick={() => void loadMorePosts()}
+            className="h-9 px-6 rounded-full border text-[13px] font-semibold hover:opacity-85 cursor-pointer disabled:opacity-60"
             style={{
               backgroundColor: 'var(--bg-pill)',
               borderColor: 'var(--border-hairline)',
               color: 'var(--text-primary)',
             }}
           >
-            Load more posts
+            {isLoadingMorePosts ? 'Loading...' : 'Load more posts'}
           </button>
         </div>
       )}

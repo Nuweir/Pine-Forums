@@ -33,11 +33,11 @@ export const AuthModal: React.FC = () => {
 
   if (!authModalOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (mode === 'login') {
-      const res = login(username, password);
+      const res = await login(username, password);
       if (!res.ok) {
         setError(res.error || 'Failed to sign in');
       } else {
@@ -46,7 +46,7 @@ export const AuthModal: React.FC = () => {
         setPassword('');
       }
     } else {
-      const res = register(username, displayName, password);
+      const res = await register(username, displayName, password);
       if (!res.ok) {
         setError(res.error || 'Failed to create account');
       } else {

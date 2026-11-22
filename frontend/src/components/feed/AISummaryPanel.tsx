@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
+import { postsApi } from '../../api';
 import type { Post } from '../../types';
 import { SparkleAIIcon } from '../icons/PineIcons';
 
@@ -13,6 +14,8 @@ interface AISummaryPanelProps {
 
 export const AISummaryPanel: React.FC<AISummaryPanelProps> = ({ post, onClose }) => {
   const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState<Post['aiSummary'] | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -30,9 +33,32 @@ export const AISummaryPanel: React.FC<AISummaryPanelProps> = ({ post, onClose })
   );
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setLoading(false), 450);
-    return () => window.clearTimeout(timer);
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    postsApi
+      .summary(post.id)
+      .then((data) => {
+        if (!cancelled) {
+          setSummary(data);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to generate AI summary');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [post.id]);
+
+  const resolvedSummary = summary ?? post.aiSummary;
 
   return (
     <div
@@ -66,16 +92,20 @@ export const AISummaryPanel: React.FC<AISummaryPanelProps> = ({ post, onClose })
           <div className="h-3 rounded w-5/6" style={{ backgroundColor: 'var(--border-hairline)' }} />
           <div className="h-3 rounded w-2/3" style={{ backgroundColor: 'var(--border-hairline)' }} />
         </div>
+      ) : error ? (
+        <p className="text-[12px]" style={{ color: 'var(--text-secondary)' }}>
+          {error}
+        </p>
       ) : (
         <div className="space-y-2.5" style={{ color: 'var(--text-primary)' }}>
-          <p className="leading-relaxed">{post.aiSummary.tldr}</p>
+          <p className="leading-relaxed">{resolvedSummary.tldr}</p>
           <ul className="list-disc pl-5 space-y-1 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
-            {post.aiSummary.keyPoints.map((pt, idx) => (
+            {resolvedSummary.keyPoints.map((pt, idx) => (
               <li key={idx}>{pt}</li>
             ))}
           </ul>
           <div className="text-[11px] pt-1" style={{ color: 'var(--ai-secondary)' }}>
-            Tone: <span className="font-semibold">{post.aiSummary.sentiment}</span>
+            Tone: <span className="font-semibold">{resolvedSummary.sentiment}</span>
           </div>
         </div>
       )}

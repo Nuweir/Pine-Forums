@@ -56,10 +56,10 @@ export const CommentNode: React.FC<CommentNodeProps> = ({
   const isCommentMod = communityCreatorId && comment.authorId === communityCreatorId;
   const isSaved = savedCommentIds.includes(comment.id);
 
-  const handleReplySubmit = (e: React.FormEvent) => {
+  const handleReplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!replyText.trim()) return;
-    const added = addComment(comment.postId, replyText, comment.id);
+    const added = await addComment(comment.postId, replyText, comment.id);
     if (added) {
       setReplyText('');
       setReplyOpen(false);

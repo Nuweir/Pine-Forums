@@ -54,10 +54,10 @@ export const CreatePostModal: React.FC = () => {
 
   const selectedCommunity = communities.find((c) => c.name === communityName);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    const post = createPost({
+    const post = await createPost({
       communityName,
       postType,
       title,

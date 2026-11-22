@@ -8,13 +8,43 @@ import { ArrowLeftIcon, ChevronDownIcon, LockIcon, SearchIcon } from '../compone
 
 export const PostDetailPage: React.FC = () => {
   const { postId } = useParams<{ name: string; postId: string }>();
-  const { posts, comments, communities, addComment, recordRecentPost, recordRecentCommunity } = useApp();
+  const {
+    isBootstrapping,
+    posts,
+    comments,
+    communities,
+    addComment,
+    loadPostById,
+    loadPostComments,
+    recordRecentPost,
+    recordRecentCommunity,
+  } = useApp();
 
   const [commentBody, setCommentBody] = useState('');
   const [commentSearch, setCommentSearch] = useState('');
   const [commentSort, setCommentSort] = useState<CommentSortOption>('best');
+  const [loadingPost, setLoadingPost] = useState(false);
+  const [loadingComments, setLoadingComments] = useState(false);
 
   const post = posts.find((p) => p.id === postId);
+
+  useEffect(() => {
+    if (!postId) return;
+    let cancelled = false;
+    if (!post && !isBootstrapping) {
+      setLoadingPost(true);
+      void loadPostById(postId).finally(() => {
+        if (!cancelled) setLoadingPost(false);
+      });
+    }
+    setLoadingComments(true);
+    void loadPostComments(postId).finally(() => {
+      if (!cancelled) setLoadingComments(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [postId, post, isBootstrapping, loadPostById, loadPostComments]);
 
   useEffect(() => {
     if (post) {
@@ -49,6 +79,22 @@ export const PostDetailPage: React.FC = () => {
     );
   }, [comments, post, commentSearch, commentSort]);
 
+  if ((isBootstrapping || loadingPost) && !post) {
+    return (
+      <div className="w-full max-w-[732px] mx-auto px-4 pt-4 space-y-4">
+        <div
+          className="rounded-2xl border p-5 space-y-3 animate-pulse"
+          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+        >
+          <div className="h-3 w-36 rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+          <div className="h-5 w-3/4 rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+          <div className="h-3 w-full rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+          <div className="h-3 w-5/6 rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+        </div>
+      </div>
+    );
+  }
+
   if (!post) {
     return (
       <div className="w-full max-w-[732px] mx-auto px-4 py-16 text-center">
@@ -64,10 +110,10 @@ export const PostDetailPage: React.FC = () => {
     ? postComments
     : postComments.filter((c) => c.parentId === null);
 
-  const handleAddComment = (e: React.FormEvent) => {
+  const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!commentBody.trim()) return;
-    const added = addComment(post.id, commentBody, null);
+    const added = await addComment(post.id, commentBody, null);
     if (added) setCommentBody('');
   };
 
@@ -178,7 +224,23 @@ export const PostDetailPage: React.FC = () => {
 
       {/* Nested Comments */}
       <div className="px-4">
-        {rootComments.length === 0 ? (
+        {loadingComments && rootComments.length === 0 ? (
+          <div className="py-4 space-y-3">
+            {[0, 1].map((idx) => (
+              <div
+                key={idx}
+                className="rounded-xl border p-3.5 space-y-2 animate-pulse"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-hairline)',
+                }}
+              >
+                <div className="h-3 w-28 rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+                <div className="h-3 w-full rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+              </div>
+            ))}
+          </div>
+        ) : rootComments.length === 0 ? (
           <p className="py-10 text-center text-[13px]" style={{ color: 'var(--text-secondary)' }}>
             No comments match your filter yet.
           </p>

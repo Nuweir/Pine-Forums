@@ -64,6 +64,7 @@ export const MobileBottomNav: React.FC = () => {
 
       <button
         type="button"
+        aria-label="Profile"
         onClick={() => {
           if (currentUser) {
             navigate(`/u/${currentUser.username}`);

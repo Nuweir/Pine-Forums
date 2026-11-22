@@ -14,10 +14,10 @@ export const CreateCustomFeedModal: React.FC = () => {
 
   if (!createCustomFeedModalOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    const feed = createCustomFeed({
+    const feed = await createCustomFeed({
       name,
       description,
       isPrivate,

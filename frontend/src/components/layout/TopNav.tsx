@@ -803,13 +803,13 @@ export const TopNav: React.FC = () => {
       </div>
 
       {/* Mobile Header (58px) */}
-      <div className="flex md:hidden h-[58px] items-center justify-between px-4">
-        <div className="flex items-center gap-3">
+      <div className="flex md:hidden h-[58px] items-center justify-between px-3">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setMobileDrawerOpen(true)}
             aria-label="Open navigation menu"
-            className="p-1.5 -ml-1.5 cursor-pointer"
+            className="w-10 h-10 -ml-1 rounded-full flex items-center justify-center cursor-pointer transition-transform duration-150 active:scale-95"
             style={{ color: 'var(--text-primary)' }}
           >
             <HamburgerIcon size={21} />
@@ -823,12 +823,12 @@ export const TopNav: React.FC = () => {
           </Link>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setMobileSearchOpen((s) => !s)}
             aria-label="Search"
-            className="w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer"
+            className="w-10 h-10 rounded-full border flex items-center justify-center cursor-pointer transition-transform duration-150 active:scale-95"
             style={{
               backgroundColor: 'var(--bg-pill)',
               borderColor: 'var(--border-hairline)',
@@ -845,7 +845,7 @@ export const TopNav: React.FC = () => {
               setChatOpen(!chatOpen);
             }}
             aria-label="Open chat"
-            className="w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer"
+            className="w-10 h-10 rounded-full border flex items-center justify-center cursor-pointer transition-transform duration-150 active:scale-95"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-hairline)',
@@ -862,7 +862,7 @@ export const TopNav: React.FC = () => {
               navigate('/notifications');
             }}
             aria-label="Notifications"
-            className="relative w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer"
+            className="relative w-10 h-10 rounded-full border flex items-center justify-center cursor-pointer transition-transform duration-150 active:scale-95"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-hairline)',
@@ -872,7 +872,7 @@ export const TopNav: React.FC = () => {
             <BellIcon size={16} />
             {totalUnreadInbox > 0 && (
               <span
-                className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
+                className="absolute top-2 right-2 w-2 h-2 rounded-full"
                 style={{ backgroundColor: 'var(--accent-primary)' }}
               />
             )}

@@ -8,8 +8,19 @@ import '@fontsource-variable/jetbrains-mono';
 import './index.css';
 import App from './App';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-);
+export async function startMocking(): Promise<void> {
+  if (import.meta.env.VITE_USE_MOCKS === 'false') return;
+  const { worker } = await import('./mocks/browser');
+  await worker.start();
+}
+
+async function bootstrap(): Promise<void> {
+  await startMocking();
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+
+void bootstrap();

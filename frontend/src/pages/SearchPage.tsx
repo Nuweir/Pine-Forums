@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { searchApi, type SearchResults } from '../api';
 import { useApp } from '../context/AppContext';
 import { PostCard } from '../components/feed/PostCard';
 import { ChevronDownIcon, CommunityAvatar } from '../components/icons/PineIcons';
@@ -11,27 +12,52 @@ export const SearchPage: React.FC = () => {
   const q = (searchParams.get('q') || '').trim();
   const commFilter = searchParams.get('community') || '';
   const authorFilter = searchParams.get('author') || '';
-  const query = q.toLowerCase();
 
-  const { posts, communities, comments, users, joinedCommunities, toggleJoinCommunity, setLightboxImage } =
+  const { posts, joinedCommunities, toggleJoinCommunity, setLightboxImage, showToast } =
     useApp();
 
   const [tab, setTab] = useState<SearchTab>('posts');
   const [sortBy, setSortBy] = useState<'relevance' | 'hot' | 'top' | 'new' | 'comments'>('relevance');
   const [timeRange, setTimeRange] = useState<'all' | 'year' | 'month' | 'week' | 'day'>('all');
+  const [results, setResults] = useState<SearchResults>({
+    posts: [],
+    communities: [],
+    comments: [],
+    users: [],
+  });
+  const [isSearching, setIsSearching] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    setIsSearching(true);
+    searchApi
+      .search(q, 'all')
+      .then((data) => {
+        if (!cancelled) {
+          setResults(data);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          showToast(err instanceof Error ? err.message : 'Search failed');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsSearching(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [q, showToast]);
 
   const matchedPosts = useMemo(() => {
-    let list = posts.filter((p) => {
+    let list = results.posts.filter((p) => {
       if (p.isRemovedByMod) return false;
       if (commFilter && p.communityName.toLowerCase() !== commFilter.toLowerCase()) return false;
       if (authorFilter && p.authorUsername.toLowerCase() !== authorFilter.toLowerCase()) return false;
-      if (!query) return true;
-      return (
-        p.title.toLowerCase().includes(query) ||
-        (p.body || '').toLowerCase().includes(query) ||
-        p.communityName.toLowerCase().includes(query) ||
-        (p.flair || '').toLowerCase().includes(query)
-      );
+      return true;
     });
 
     if (sortBy === 'top') list = [...list].sort((a, b) => b.score - a.score);
@@ -40,19 +66,9 @@ export const SearchPage: React.FC = () => {
       list = [...list].sort((a, b) => b.commentCount - a.commentCount);
 
     return list;
-  }, [posts, commFilter, authorFilter, query, sortBy]);
+  }, [results.posts, commFilter, authorFilter, sortBy]);
 
-  const matchedCommunities = useMemo(
-    () =>
-      communities.filter(
-        (c) =>
-          !query ||
-          c.name.toLowerCase().includes(query) ||
-          c.description.toLowerCase().includes(query) ||
-          (c.category || '').toLowerCase().includes(query)
-      ),
-    [communities, query]
-  );
+  const matchedCommunities = results.communities;
 
   const matchedMediaPosts = useMemo(
     () => matchedPosts.filter((p) => Boolean(p.imageUrl || p.thumbnailUrl)),
@@ -60,28 +76,11 @@ export const SearchPage: React.FC = () => {
   );
 
   const matchedComments = useMemo(
-    () =>
-      comments.filter(
-        (c) =>
-          !c.isRemovedByMod &&
-          (!query ||
-            c.body.toLowerCase().includes(query) ||
-            c.authorUsername.toLowerCase().includes(query))
-      ),
-    [comments, query]
+    () => results.comments.filter((c) => !c.isRemovedByMod),
+    [results.comments]
   );
 
-  const matchedUsers = useMemo(
-    () =>
-      users.filter(
-        (u) =>
-          !query ||
-          u.username.toLowerCase().includes(query) ||
-          u.displayName.toLowerCase().includes(query) ||
-          u.bio.toLowerCase().includes(query)
-      ),
-    [users, query]
-  );
+  const matchedUsers = results.users;
 
   return (
     <div className="w-full max-w-[732px] mx-auto pt-4 pb-24 md:pb-12">
@@ -171,8 +170,28 @@ export const SearchPage: React.FC = () => {
         </div>
       )}
 
-      {/* ALL Tab */}
-      {tab === 'all' && (
+      {/* Loading Skeleton */}
+      {isSearching ? (
+        <div className="p-4 space-y-3">
+          {[0, 1, 2].map((idx) => (
+            <div
+              key={idx}
+              className="rounded-2xl border p-4 space-y-2.5 animate-pulse"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-hairline)',
+              }}
+            >
+              <div className="h-3 w-28 rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+              <div className="h-4 w-3/4 rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+              <div className="h-3 w-1/2 rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          {/* ALL Tab */}
+          {tab === 'all' && (
         <div className="space-y-5 pt-3">
           {matchedCommunities.length > 0 && (
             <section className="px-4">
@@ -463,6 +482,8 @@ export const SearchPage: React.FC = () => {
             ))
           )}
         </div>
+      )}
+        </>
       )}
     </div>
   );

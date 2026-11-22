@@ -1,17 +1,13 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
-  INITIAL_ACHIEVEMENTS,
-  INITIAL_CHAT_CONVERSATIONS,
-  INITIAL_COMMENTS,
-  INITIAL_COMMUNITIES,
-  INITIAL_CUSTOM_FEEDS,
-  INITIAL_DIRECT_MESSAGES,
-  INITIAL_DRAFTS,
-  INITIAL_JOINED_COMMUNITIES,
-  INITIAL_NOTIFICATIONS,
-  INITIAL_POSTS,
-  INITIAL_USERS,
-} from '../data/mockData';
+  authApi,
+  commentsApi,
+  communitiesApi,
+  postsApi,
+  socialApi,
+  usersApi,
+  workspaceApi,
+} from '../api';
 import type {
   AchievementItem,
   ChatConversation,
@@ -21,32 +17,40 @@ import type {
   DirectMessageItem,
   DraftItem,
   NotificationItem,
-  PollOption,
   Post,
   PostType,
+  SortOption,
   ThemeMode,
   User,
-  VoteDirection,
 } from '../types';
-import { formatMemberCount } from '../utils/format';
 
 interface AppContextValue {
   theme: ThemeMode;
   toggleTheme: () => void;
   setTheme: (mode: ThemeMode) => void;
 
+  isBootstrapping: boolean;
+
   users: User[];
   currentUser: User | null;
-  login: (username: string, password: string) => { ok: boolean; error?: string };
-  register: (username: string, displayName: string, password: string) => { ok: boolean; error?: string };
-  logout: () => void;
-  updateProfile: (displayName: string, bio: string) => void;
-  updateAvatarStyle: (avatarColor: string, accessory: User['avatarAccessory'], bannerColor?: string) => void;
-  toggleFollowUser: (username: string) => void;
+  login: (username: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  register: (
+    username: string,
+    displayName: string,
+    password: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  logout: () => Promise<void>;
+  updateProfile: (displayName: string, bio: string) => Promise<void>;
+  updateAvatarStyle: (
+    avatarColor: string,
+    accessory: User['avatarAccessory'],
+    bannerColor?: string
+  ) => Promise<void>;
+  toggleFollowUser: (username: string) => Promise<void>;
 
   communities: Community[];
   joinedCommunities: string[];
-  toggleJoinCommunity: (communityName: string) => void;
+  toggleJoinCommunity: (communityName: string) => Promise<void>;
   toggleFavoriteCommunity: (communityName: string) => void;
   toggleMuteCommunity: (communityName: string) => void;
   setCommunityNotificationLevel: (
@@ -59,17 +63,31 @@ interface AppContextValue {
     flairs: string[],
     category?: string,
     privacyType?: 'public' | 'restricted' | 'private'
-  ) => { ok: boolean; error?: string };
+  ) => Promise<{ ok: boolean; error?: string }>;
   updateCommunityDetails: (
     communityName: string,
     updates: Partial<Pick<Community, 'description' | 'statusTag' | 'guideText' | 'rules' | 'flairs'>>
-  ) => void;
+  ) => Promise<void>;
 
   posts: Post[];
-  votePost: (postId: string, dir: 1 | -1) => void;
-  votePollPost: (postId: string, optionId: string) => void;
-  awardPost: (postId: string, awardLabel?: string) => void;
-  crosspostPost: (postId: string, targetCommunityName: string, customTitle?: string) => Post | null;
+  hasMorePosts: boolean;
+  isLoadingMorePosts: boolean;
+  loadMorePosts: () => Promise<void>;
+  loadCommunityPosts: (
+    communityName: string,
+    page?: number,
+    sort?: SortOption
+  ) => Promise<boolean>;
+  loadPostById: (postId: string) => Promise<Post | null>;
+  loadPostComments: (postId: string) => Promise<void>;
+  votePost: (postId: string, dir: 1 | -1) => Promise<void>;
+  votePollPost: (postId: string, optionId: string) => Promise<void>;
+  awardPost: (postId: string, awardLabel?: string) => Promise<void>;
+  crosspostPost: (
+    postId: string,
+    targetCommunityName: string,
+    customTitle?: string
+  ) => Promise<Post | null>;
   createPost: (input: {
     communityName: string;
     title: string;
@@ -82,24 +100,28 @@ interface AppContextValue {
     isSpoiler?: boolean;
     isNsfw?: boolean;
     isOc?: boolean;
-  }) => Post | null;
-  editPost: (postId: string, title: string, body: string, flair?: string) => void;
-  deletePost: (postId: string) => void;
-  moderateRemovePost: (postId: string) => void;
-  moderateApprovePost: (postId: string) => void;
-  togglePinPost: (postId: string) => void;
-  toggleLockPost: (postId: string) => void;
+  }) => Promise<Post | null>;
+  editPost: (postId: string, title: string, body: string, flair?: string) => Promise<void>;
+  deletePost: (postId: string) => Promise<void>;
+  moderateRemovePost: (postId: string) => Promise<void>;
+  moderateApprovePost: (postId: string) => Promise<void>;
+  togglePinPost: (postId: string) => Promise<void>;
+  toggleLockPost: (postId: string) => Promise<void>;
   reportPost: (postId: string, reason: string) => void;
 
   comments: Comment[];
-  addComment: (postId: string, body: string, parentId?: string | null) => Comment | null;
-  editComment: (commentId: string, body: string) => void;
-  deleteComment: (commentId: string) => void;
-  moderateRemoveComment: (commentId: string) => void;
-  moderateApproveComment: (commentId: string) => void;
+  addComment: (
+    postId: string,
+    body: string,
+    parentId?: string | null
+  ) => Promise<Comment | null>;
+  editComment: (commentId: string, body: string) => Promise<void>;
+  deleteComment: (commentId: string) => Promise<void>;
+  moderateRemoveComment: (commentId: string) => Promise<void>;
+  moderateApproveComment: (commentId: string) => Promise<void>;
   reportComment: (commentId: string, reason: string) => void;
-  voteComment: (commentId: string, dir: 1 | -1) => void;
-  awardComment: (commentId: string, awardLabel?: string) => void;
+  voteComment: (commentId: string, dir: 1 | -1) => Promise<void>;
+  awardComment: (commentId: string, awardLabel?: string) => Promise<void>;
 
   recentPostIds: string[];
   recordRecentPost: (postId: string) => void;
@@ -109,11 +131,11 @@ interface AppContextValue {
   recordRecentCommunity: (communityName: string) => void;
 
   savedPostIds: string[];
-  toggleSavePost: (postId: string) => void;
+  toggleSavePost: (postId: string) => Promise<void>;
   savedCommentIds: string[];
-  toggleSaveComment: (commentId: string) => void;
+  toggleSaveComment: (commentId: string) => Promise<void>;
   hiddenPostIds: string[];
-  toggleHidePost: (postId: string) => void;
+  toggleHidePost: (postId: string) => Promise<void>;
 
   customFeeds: CustomFeed[];
   createCustomFeed: (input: {
@@ -121,14 +143,14 @@ interface AppContextValue {
     description: string;
     isPrivate: boolean;
     showOnProfile: boolean;
-  }) => CustomFeed | null;
-  deleteCustomFeed: (feedId: string) => void;
-  toggleCommunityInCustomFeed: (feedId: string, communityName: string) => void;
-  toggleFavoriteCustomFeed: (feedId: string) => void;
+  }) => Promise<CustomFeed | null>;
+  deleteCustomFeed: (feedId: string) => Promise<void>;
+  toggleCommunityInCustomFeed: (feedId: string, communityName: string) => Promise<void>;
+  toggleFavoriteCustomFeed: (feedId: string) => Promise<void>;
 
   drafts: DraftItem[];
-  saveDraft: (draft: Omit<DraftItem, 'id' | 'updatedAt'> & { id?: string }) => void;
-  deleteDraft: (draftId: string) => void;
+  saveDraft: (draft: Omit<DraftItem, 'id' | 'updatedAt'> & { id?: string }) => Promise<void>;
+  deleteDraft: (draftId: string) => Promise<void>;
 
   achievements: AchievementItem[];
 
@@ -136,11 +158,11 @@ interface AppContextValue {
   setLightboxImage: (img: { src: string; title: string; link: string } | null) => void;
 
   notifications: NotificationItem[];
-  markAllNotificationsRead: () => void;
-  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => Promise<void>;
+  markNotificationRead: (id: string) => Promise<void>;
 
   directMessages: DirectMessageItem[];
-  sendDirectMessage: (toUsername: string, subject: string, body: string) => void;
+  sendDirectMessage: (toUsername: string, subject: string, body: string) => Promise<void>;
   markDirectMessageRead: (id: string) => void;
 
   chatOpen: boolean;
@@ -150,7 +172,7 @@ interface AppContextValue {
   activeChatId: string | null;
   setActiveChatId: (id: string | null) => void;
   chatConversations: ChatConversation[];
-  sendChatMessage: (conversationId: string, text: string) => void;
+  sendChatMessage: (conversationId: string, text: string) => Promise<void>;
   startChatWithUser: (username: string) => void;
   markAllChatsRead: () => void;
 
@@ -175,7 +197,9 @@ interface AppContextValue {
   awardTarget: { kind: 'post' | 'comment'; id: string; title?: string } | null;
   setAwardTarget: (t: { kind: 'post' | 'comment'; id: string; title?: string } | null) => void;
   reportTarget: { kind: 'post' | 'comment'; id: string; communityName?: string } | null;
-  setReportTarget: (t: { kind: 'post' | 'comment'; id: string; communityName?: string } | null) => void;
+  setReportTarget: (
+    t: { kind: 'post' | 'comment'; id: string; communityName?: string } | null
+  ) => void;
   crosspostTarget: Post | null;
   setCrosspostTarget: (p: Post | null) => void;
 
@@ -186,6 +210,7 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 const STORAGE_KEY = 'pine_forums_state_v3';
+const POSTS_PAGE_SIZE = 6;
 
 function loadStored<T>(key: string, fallback: T): T {
   try {
@@ -197,30 +222,41 @@ function loadStored<T>(key: string, fallback: T): T {
   }
 }
 
+function getErrorMessage(err: unknown, fallback: string): string {
+  return err instanceof Error && err.message ? err.message : fallback;
+}
+
+function mergeById<T extends { id: string }>(existing: T[], incoming: T[]): T[] {
+  const map = new Map<string, T>();
+  for (const item of existing) map.set(item.id, item);
+  for (const item of incoming) map.set(item.id, item);
+  return Array.from(map.values());
+}
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<ThemeMode>(() => loadStored<ThemeMode>('theme', 'light'));
-  const [users, setUsers] = useState<User[]>(() => loadStored<User[]>('users', INITIAL_USERS));
-  const [currentUserId, setCurrentUserId] = useState<string | null>(() =>
-    loadStored<string | null>('currentUserId', 'u-demo')
-  );
-  const [communities, setCommunities] = useState<Community[]>(() =>
-    loadStored<Community[]>('communities', INITIAL_COMMUNITIES)
-  );
-  const [joinedCommunities, setJoinedCommunities] = useState<string[]>(() =>
-    loadStored<string[]>('joinedCommunities', INITIAL_JOINED_COMMUNITIES)
-  );
-  const [posts, setPosts] = useState<Post[]>(() => loadStored<Post[]>('posts', INITIAL_POSTS));
-  const [comments, setComments] = useState<Comment[]>(() =>
-    loadStored<Comment[]>('comments', INITIAL_COMMENTS)
-  );
+  const [isBootstrapping, setIsBootstrapping] = useState(true);
+
+  const [users, setUsers] = useState<User[]>([]);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [communities, setCommunities] = useState<Community[]>([]);
+  const [joinedCommunities, setJoinedCommunities] = useState<string[]>([]);
+
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [postsPage, setPostsPage] = useState(1);
+  const [hasMorePosts, setHasMorePosts] = useState(false);
+  const [isLoadingMorePosts, setIsLoadingMorePosts] = useState(false);
+
+  const [comments, setComments] = useState<Comment[]>([]);
+
   const [recentPostIds, setRecentPostIds] = useState<string[]>(() =>
-    loadStored<string[]>('recentPostIds', ['post-1', 'post-2', 'post-3'])
+    loadStored<string[]>('recentPostIds', [])
   );
   const [recentCommunities, setRecentCommunities] = useState<string[]>(() =>
-    loadStored<string[]>('recentCommunities', ['general', 'technology', 'design'])
+    loadStored<string[]>('recentCommunities', [])
   );
   const [savedPostIds, setSavedPostIds] = useState<string[]>(() =>
-    loadStored<string[]>('savedPostIds', ['post-1'])
+    loadStored<string[]>('savedPostIds', [])
   );
   const [savedCommentIds, setSavedCommentIds] = useState<string[]>(() =>
     loadStored<string[]>('savedCommentIds', [])
@@ -228,27 +264,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [hiddenPostIds, setHiddenPostIds] = useState<string[]>(() =>
     loadStored<string[]>('hiddenPostIds', [])
   );
-  const [customFeeds, setCustomFeeds] = useState<CustomFeed[]>(() =>
-    loadStored<CustomFeed[]>('customFeeds', INITIAL_CUSTOM_FEEDS)
-  );
-  const [drafts, setDrafts] = useState<DraftItem[]>(() =>
-    loadStored<DraftItem[]>('drafts', INITIAL_DRAFTS)
-  );
-  const [achievements] = useState<AchievementItem[]>(INITIAL_ACHIEVEMENTS);
+
+  const [customFeeds, setCustomFeeds] = useState<CustomFeed[]>([]);
+  const [drafts, setDrafts] = useState<DraftItem[]>([]);
+  const [achievements, setAchievements] = useState<AchievementItem[]>([]);
   const [lightboxImage, setLightboxImage] = useState<{
     src: string;
     title: string;
     link: string;
   } | null>(null);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(() =>
-    loadStored<NotificationItem[]>('notifications', INITIAL_NOTIFICATIONS)
-  );
-  const [directMessages, setDirectMessages] = useState<DirectMessageItem[]>(() =>
-    loadStored<DirectMessageItem[]>('directMessages', INITIAL_DIRECT_MESSAGES)
-  );
-  const [chatConversations, setChatConversations] = useState<ChatConversation[]>(() =>
-    loadStored<ChatConversation[]>('chatConversations', INITIAL_CHAT_CONVERSATIONS)
-  );
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [directMessages, setDirectMessages] = useState<DirectMessageItem[]>([]);
+  const [chatConversations, setChatConversations] = useState<ChatConversation[]>([]);
 
   const [chatOpen, setChatOpen] = useState(false);
   const [chatMinimized, setChatMinimized] = useState(false);
@@ -277,34 +304,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    window.setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? null : prev));
+    }, 2800);
+  }, []);
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem(`${STORAGE_KEY}_theme`, JSON.stringify(theme));
   }, [theme]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_users`, JSON.stringify(users));
-  }, [users]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_currentUserId`, JSON.stringify(currentUserId));
-  }, [currentUserId]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_communities`, JSON.stringify(communities));
-  }, [communities]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_joinedCommunities`, JSON.stringify(joinedCommunities));
-  }, [joinedCommunities]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_posts`, JSON.stringify(posts));
-  }, [posts]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_comments`, JSON.stringify(comments));
-  }, [comments]);
 
   useEffect(() => {
     localStorage.setItem(`${STORAGE_KEY}_recentPostIds`, JSON.stringify(recentPostIds));
@@ -327,161 +337,193 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [hiddenPostIds]);
 
   useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_customFeeds`, JSON.stringify(customFeeds));
-  }, [customFeeds]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_drafts`, JSON.stringify(drafts));
-  }, [drafts]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_notifications`, JSON.stringify(notifications));
-  }, [notifications]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_directMessages`, JSON.stringify(directMessages));
-  }, [directMessages]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_chatConversations`, JSON.stringify(chatConversations));
-  }, [chatConversations]);
-
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    window.setTimeout(() => {
-      setToastMessage((prev) => (prev === msg ? null : prev));
-    }, 2800);
-  };
-
-  const currentUser = useMemo(
-    () => users.find((u) => u.id === currentUserId) ?? null,
-    [users, currentUserId]
-  );
+    let cancelled = false;
+    async function bootstrap() {
+      setIsBootstrapping(true);
+      try {
+        const [
+          me,
+          userList,
+          communityList,
+          joinedList,
+          postPage,
+          feedList,
+          draftList,
+          notifList,
+          dmList,
+          chatList,
+          achievementList,
+        ] = await Promise.all([
+          authApi.me(),
+          usersApi.list(),
+          communitiesApi.list(),
+          communitiesApi.joined(),
+          postsApi.list({ page: 1, limit: POSTS_PAGE_SIZE }),
+          workspaceApi.customFeeds(),
+          workspaceApi.drafts(),
+          workspaceApi.notifications(),
+          workspaceApi.directMessages(),
+          workspaceApi.chats(),
+          workspaceApi.list<AchievementItem>('achievements'),
+        ]);
+        if (cancelled) return;
+        setCurrentUser(me);
+        setUsers(userList);
+        setCommunities(communityList);
+        setJoinedCommunities(joinedList);
+        setPosts(postPage.items);
+        setPostsPage(postPage.page);
+        setHasMorePosts(postPage.hasMore);
+        setCustomFeeds(feedList);
+        setDrafts(draftList);
+        setNotifications(notifList);
+        setDirectMessages(dmList);
+        setChatConversations(chatList);
+        setAchievements(achievementList);
+        if (chatList.length > 0) {
+          setActiveChatId((prev) => prev ?? chatList[0].id);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          showToast(getErrorMessage(err, 'Failed to load Pine Forums data'));
+        }
+      } finally {
+        if (!cancelled) {
+          setIsBootstrapping(false);
+        }
+      }
+    }
+    void bootstrap();
+    return () => {
+      cancelled = true;
+    };
+  }, [showToast]);
 
   const toggleTheme = () => setThemeState((t) => (t === 'light' ? 'dark' : 'light'));
   const setTheme = (mode: ThemeMode) => setThemeState(mode);
 
-  const login = (username: string, _password: string) => {
-    const clean = username.trim().replace(/^u\//i, '').toLowerCase();
-    const found = users.find((u) => u.username.toLowerCase() === clean);
-    if (!found) {
-      return { ok: false, error: 'User not found. Try "demo_user" or register a new account.' };
+  const login = async (username: string, password: string) => {
+    try {
+      const user = await authApi.login(username, password);
+      setCurrentUser(user);
+      setUsers((prev) => mergeById(prev, [user]));
+      const [joinedList, postPage] = await Promise.all([
+        communitiesApi.joined(),
+        postsApi.list({ page: 1, limit: POSTS_PAGE_SIZE }),
+      ]);
+      setJoinedCommunities(joinedList);
+      setPosts(postPage.items);
+      setPostsPage(postPage.page);
+      setHasMorePosts(postPage.hasMore);
+      showToast(`Signed in as u/${user.username}`);
+      return { ok: true };
+    } catch (err) {
+      const message = getErrorMessage(err, 'Failed to sign in');
+      showToast(message);
+      return { ok: false, error: message };
     }
-    setCurrentUserId(found.id);
-    showToast(`Signed in as u/${found.username}`);
-    return { ok: true };
   };
 
-  const register = (username: string, displayName: string, _password: string) => {
-    const clean = username.trim().replace(/^u\//i, '').replace(/\s+/g, '_');
-    if (clean.length < 3) {
-      return { ok: false, error: 'Username must be at least 3 characters.' };
+  const register = async (username: string, displayName: string, password: string) => {
+    try {
+      const user = await authApi.register(username, displayName, password);
+      setCurrentUser(user);
+      setUsers((prev) => mergeById(prev, [user]));
+      setJoinedCommunities([]);
+      showToast(`Welcome to Pine Forums, u/${user.username}!`);
+      return { ok: true };
+    } catch (err) {
+      const message = getErrorMessage(err, 'Failed to create account');
+      showToast(message);
+      return { ok: false, error: message };
     }
-    if (users.some((u) => u.username.toLowerCase() === clean.toLowerCase())) {
-      return { ok: false, error: 'Username is already taken.' };
-    }
-    const newUser: User = {
-      id: `u-${Date.now()}`,
-      username: clean,
-      displayName: displayName.trim() || clean,
-      initial: (displayName.trim() || clean)[0].toUpperCase(),
-      bio: 'New member of Pine Forums.',
-      karma: 1,
-      postKarma: 1,
-      commentKarma: 0,
-      cakeDay: 'Nov 18, 2026',
-      isOnline: true,
-      avatarColor: '#F59E0B',
-      bannerColor: '#C2410C',
-      followersCount: 0,
-      goldEarned: 0,
-    };
-    setUsers((prev) => [...prev, newUser]);
-    setCurrentUserId(newUser.id);
-    showToast(`Welcome to Pine Forums, u/${newUser.username}!`);
-    return { ok: true };
   };
 
-  const logout = () => {
-    setCurrentUserId(null);
-    showToast('Signed out');
+  const logout = async () => {
+    try {
+      await authApi.logout();
+      setCurrentUser(null);
+      setJoinedCommunities([]);
+      const postPage = await postsApi.list({ page: 1, limit: POSTS_PAGE_SIZE });
+      setPosts(postPage.items);
+      setPostsPage(postPage.page);
+      setHasMorePosts(postPage.hasMore);
+      showToast('Signed out');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to sign out'));
+    }
   };
 
-  const updateProfile = (displayName: string, bio: string) => {
+  const updateProfile = async (displayName: string, bio: string) => {
     if (!currentUser) return;
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.id === currentUser.id
-          ? {
-              ...u,
-              displayName: displayName.trim() || u.displayName,
-              initial: (displayName.trim() || u.username)[0].toUpperCase(),
-              bio: bio.trim(),
-            }
-          : u
-      )
-    );
-    showToast('Profile updated');
+    try {
+      const updated = await usersApi.updateMe({
+        displayName: displayName.trim() || currentUser.displayName,
+        bio: bio.trim(),
+      });
+      setCurrentUser(updated);
+      setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+      showToast('Profile updated');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to update profile'));
+    }
   };
 
-  const updateAvatarStyle = (
+  const updateAvatarStyle = async (
     avatarColor: string,
     accessory: User['avatarAccessory'],
     bannerColor?: string
   ) => {
     if (!currentUser) return;
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.id === currentUser.id
-          ? {
-              ...u,
-              avatarColor,
-              avatarAccessory: accessory,
-              bannerColor: bannerColor || u.bannerColor,
-            }
-          : u
-      )
-    );
-    showToast('Avatar style saved');
+    try {
+      const updated = await usersApi.updateMe({
+        avatarColor,
+        avatarAccessory: accessory,
+        bannerColor: bannerColor || currentUser.bannerColor,
+      });
+      setCurrentUser(updated);
+      setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+      showToast('Avatar style saved');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to save avatar style'));
+    }
   };
 
-  const toggleFollowUser = (username: string) => {
+  const toggleFollowUser = async (username: string) => {
     if (!currentUser) {
       setAuthModalOpen(true);
       return;
     }
-    setUsers((prev) =>
-      prev.map((u) => {
-        if (u.username.toLowerCase() !== username.toLowerCase()) return u;
-        const nextFollowed = !u.isFollowed;
-        const count = Math.max(0, (u.followersCount ?? 0) + (nextFollowed ? 1 : -1));
-        showToast(nextFollowed ? `Following u/${u.username}` : `Unfollowed u/${u.username}`);
-        return { ...u, isFollowed: nextFollowed, followersCount: count };
-      })
-    );
+    try {
+      const updated = await usersApi.toggleFollow(username);
+      setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+      showToast(updated.isFollowed ? `Following u/${updated.username}` : `Unfollowed u/${updated.username}`);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to update follow status'));
+    }
   };
 
-  const toggleJoinCommunity = (communityName: string) => {
+  const toggleJoinCommunity = async (communityName: string) => {
     if (!currentUser) {
       setAuthModalOpen(true);
       return;
     }
-    const isJoined = joinedCommunities.includes(communityName);
-    setJoinedCommunities((prev) =>
-      isJoined ? prev.filter((c) => c !== communityName) : [...prev, communityName]
-    );
-    setCommunities((prev) =>
-      prev.map((c) => {
-        if (c.name !== communityName) return c;
-        const nextCount = Math.max(1, c.memberCount + (isJoined ? -1 : 1));
-        return {
-          ...c,
-          memberCount: nextCount,
-          memberCountLabel: formatMemberCount(nextCount),
-        };
-      })
-    );
-    showToast(isJoined ? `Left p/${communityName}` : `Joined p/${communityName}`);
+    try {
+      const res = await communitiesApi.toggleJoin(communityName);
+      setJoinedCommunities((prev) =>
+        res.joined
+          ? prev.includes(communityName)
+            ? prev
+            : [...prev, communityName]
+          : prev.filter((c) => c !== communityName)
+      );
+      setCommunities((prev) =>
+        prev.map((c) => (c.name === res.community.name ? res.community : c))
+      );
+      showToast(res.joined ? `Joined p/${communityName}` : `Left p/${communityName}`);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to update community membership'));
+    }
   };
 
   const toggleFavoriteCommunity = (communityName: string) => {
@@ -520,155 +562,178 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(`Community alerts set to ${level} for p/${communityName}`);
   };
 
-  const createCommunity = (
+  const createCommunity = async (
     name: string,
     description: string,
     flairs: string[],
-    category = 'General'
+    category = 'General',
+    _privacyType: 'public' | 'restricted' | 'private' = 'public'
   ) => {
     if (!currentUser) {
       setAuthModalOpen(true);
       return { ok: false, error: 'Please sign in first.' };
     }
-    const clean = name.trim().replace(/^p\//i, '').replace(/[^a-zA-Z0-9_]/g, '');
-    if (clean.length < 3) {
-      return { ok: false, error: 'Community name must be at least 3 alphanumeric characters.' };
+    try {
+      const created = await communitiesApi.create({
+        name,
+        description: description.trim() || `Welcome to p/${name}!`,
+        flairs: flairs.length > 0 ? flairs : ['Discussion', 'Question', 'Showcase'],
+        category,
+        statusTag: 'New community',
+      });
+      setCommunities((prev) => [created, ...prev]);
+      setJoinedCommunities((prev) => (prev.includes(created.name) ? prev : [...prev, created.name]));
+      showToast(`Created p/${created.name}`);
+      return { ok: true };
+    } catch (err) {
+      const message = getErrorMessage(err, 'Could not create community');
+      showToast(message);
+      return { ok: false, error: message };
     }
-    if (communities.some((c) => c.name.toLowerCase() === clean.toLowerCase())) {
-      return { ok: false, error: `p/${clean} already exists.` };
-    }
-    const newCommunity: Community = {
-      id: `c-${Date.now()}`,
-      name: clean,
-      displayName: `p/${clean}`,
-      description: description.trim() || `Welcome to p/${clean}!`,
-      memberCount: 1,
-      memberCountLabel: '1 member',
-      onlineCount: 1,
-      weeklyVisitorsLabel: '1',
-      weeklyContributionsLabel: '1',
-      createdDate: 'Nov 18, 2026',
-      category,
-      statusTag: 'New community',
-      iconBg: '#C2410C',
-      iconType: 'default',
-      flairs: flairs.length > 0 ? flairs : ['Discussion', 'Question', 'Showcase'],
-      creatorId: currentUser.id,
-      moderators: [currentUser.username],
-      rules: ['Be respectful and follow Pine Forums community guidelines.'],
-      guideText: `Welcome to p/${clean}! Read our community rules and introduce yourself in your first post.`,
-    };
-    setCommunities((prev) => [newCommunity, ...prev]);
-    setJoinedCommunities((prev) => [...prev, clean]);
-    showToast(`Created p/${clean}`);
-    return { ok: true };
   };
 
-  const updateCommunityDetails = (
+  const updateCommunityDetails = async (
     communityName: string,
     updates: Partial<Pick<Community, 'description' | 'statusTag' | 'guideText' | 'rules' | 'flairs'>>
   ) => {
-    setCommunities((prev) =>
-      prev.map((c) => (c.name === communityName ? { ...c, ...updates } : c))
-    );
-    showToast(`Updated p/${communityName} settings`);
+    try {
+      const updated = await communitiesApi.update(communityName, updates);
+      setCommunities((prev) =>
+        prev.map((c) => (c.name === communityName ? updated : c))
+      );
+      showToast(`Updated p/${communityName} settings`);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to update community settings'));
+    }
   };
 
-  const votePost = (postId: string, dir: 1 | -1) => {
-    if (!currentUser) {
-      setAuthModalOpen(true);
-      return;
+  const loadMorePosts = useCallback(async () => {
+    if (isLoadingMorePosts || !hasMorePosts) return;
+    setIsLoadingMorePosts(true);
+    try {
+      const nextPage = postsPage + 1;
+      const pageData = await postsApi.list({ page: nextPage, limit: POSTS_PAGE_SIZE });
+      setPosts((prev) => mergeById(prev, pageData.items));
+      setPostsPage(pageData.page);
+      setHasMorePosts(pageData.hasMore);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to load more posts'));
+    } finally {
+      setIsLoadingMorePosts(false);
     }
-    setPosts((prev) =>
-      prev.map((p) => {
-        if (p.id !== postId) return p;
-        const nextVote: VoteDirection = p.userVote === dir ? 0 : dir;
-        const delta = nextVote - p.userVote;
-        return {
-          ...p,
-          userVote: nextVote,
-          score: p.score + delta,
-        };
-      })
-    );
-  };
+  }, [hasMorePosts, isLoadingMorePosts, postsPage, showToast]);
 
-  const votePollPost = (postId: string, optionId: string) => {
-    if (!currentUser) {
-      setAuthModalOpen(true);
-      return;
-    }
-    setPosts((prev) =>
-      prev.map((p) => {
-        if (p.id !== postId || !p.pollOptions) return p;
-        const prevVoteId = p.userPollVoteId;
-        if (prevVoteId === optionId) return p;
-        const updatedOptions: PollOption[] = p.pollOptions.map((opt) => {
-          if (opt.id === optionId) return { ...opt, votes: opt.votes + 1 };
-          if (opt.id === prevVoteId) return { ...opt, votes: Math.max(0, opt.votes - 1) };
-          return opt;
+  const loadCommunityPosts = useCallback(
+    async (communityName: string, page = 1, sort: SortOption = 'best') => {
+      try {
+        const pageData = await postsApi.list({
+          community: communityName,
+          page,
+          limit: POSTS_PAGE_SIZE,
+          sort,
         });
-        return {
-          ...p,
-          pollOptions: updatedOptions,
-          userPollVoteId: optionId,
-        };
-      })
-    );
-    showToast('Poll vote recorded');
-  };
+        setPosts((prev) => mergeById(prev, pageData.items));
+        return pageData.hasMore;
+      } catch (err) {
+        showToast(getErrorMessage(err, `Failed to load posts for p/${communityName}`));
+        return false;
+      }
+    },
+    [showToast]
+  );
 
-  const awardPost = (postId: string, awardLabel = 'Golden Pine Award') => {
+  const loadPostById = useCallback(
+    async (postId: string) => {
+      try {
+        const post = await postsApi.get(postId);
+        setPosts((prev) => mergeById(prev, [post]));
+        return post;
+      } catch {
+        return null;
+      }
+    },
+    []
+  );
+
+  const loadPostComments = useCallback(
+    async (postId: string) => {
+      try {
+        const list = await commentsApi.list(postId);
+        setComments((prev) => mergeById(prev, list));
+      } catch (err) {
+        showToast(getErrorMessage(err, 'Failed to load comments'));
+      }
+    },
+    [showToast]
+  );
+
+  const votePost = async (postId: string, dir: 1 | -1) => {
     if (!currentUser) {
       setAuthModalOpen(true);
       return;
     }
-    setPosts((prev) =>
-      prev.map((p) => (p.id === postId ? { ...p, awardsCount: (p.awardsCount ?? 0) + 1 } : p))
-    );
-    showToast(`Gave "${awardLabel}" to post!`);
+    try {
+      const updated = await postsApi.vote(postId, dir);
+      setPosts((prev) => prev.map((p) => (p.id === postId ? updated : p)));
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to vote on post'));
+    }
   };
 
-  const crosspostPost = (postId: string, targetCommunityName: string, customTitle?: string) => {
+  const votePollPost = async (postId: string, optionId: string) => {
+    if (!currentUser) {
+      setAuthModalOpen(true);
+      return;
+    }
+    try {
+      const updated = await postsApi.votePoll(postId, optionId);
+      setPosts((prev) => prev.map((p) => (p.id === postId ? updated : p)));
+      showToast('Poll vote recorded');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to record poll vote'));
+    }
+  };
+
+  const awardPost = async (postId: string, awardLabel = 'Golden Pine Award') => {
+    if (!currentUser) {
+      setAuthModalOpen(true);
+      return;
+    }
+    try {
+      const updated = await postsApi.award(postId);
+      setPosts((prev) => prev.map((p) => (p.id === postId ? updated : p)));
+      showToast(`Gave "${awardLabel}" to post!`);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to award post'));
+    }
+  };
+
+  const crosspostPost = async (
+    postId: string,
+    targetCommunityName: string,
+    customTitle?: string
+  ) => {
     if (!currentUser) {
       setAuthModalOpen(true);
       return null;
     }
-    const source = posts.find((p) => p.id === postId);
-    if (!source) return null;
-    const crossposted: Post = {
-      ...source,
-      id: `post-${Date.now()}`,
-      communityName: targetCommunityName,
-      authorId: currentUser.id,
-      authorUsername: currentUser.username,
-      title: customTitle?.trim() || source.title,
-      score: 1,
-      userVote: 1,
-      commentCount: 0,
-      repostCount: 0,
-      awardsCount: 0,
-      isPinned: false,
-      createdAt: 'Just now',
-      createdAtMs: Date.now(),
-      crosspostFrom: {
-        postId: source.id,
-        communityName: source.communityName,
-        authorUsername: source.authorUsername,
-        title: source.title,
-      },
-    };
-    setPosts((prev) => [
-      crossposted,
-      ...prev.map((p) =>
-        p.id === postId ? { ...p, repostCount: (p.repostCount ?? 0) + 1 } : p
-      ),
-    ]);
-    showToast(`Crossposted to p/${targetCommunityName}`);
-    return crossposted;
+    try {
+      const created = await postsApi.crosspost(postId, targetCommunityName, customTitle);
+      setPosts((prev) => [
+        created,
+        ...prev.map((p) =>
+          p.id === postId ? { ...p, repostCount: (p.repostCount ?? 0) + 1 } : p
+        ),
+      ]);
+      showToast(`Crossposted to p/${targetCommunityName}`);
+      return created;
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to crosspost'));
+      return null;
+    }
   };
 
-  const createPost = (input: {
+  const createPost = async (input: {
     communityName: string;
     title: string;
     body?: string;
@@ -685,117 +750,105 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setAuthModalOpen(true);
       return null;
     }
-    let linkDomain: string | undefined;
-    if (input.linkUrl) {
-      try {
-        linkDomain = new URL(input.linkUrl).hostname.replace(/^www\./, '');
-      } catch {
-        linkDomain = input.linkUrl.split('/')[0];
-      }
+    try {
+      const pollOptions =
+        input.postType === 'poll' && input.pollOptions && input.pollOptions.length >= 2
+          ? input.pollOptions.map((text, idx) => ({
+              id: `poll-${Date.now()}-${idx}`,
+              text,
+              votes: idx === 0 ? 1 : 0,
+            }))
+          : undefined;
+      const created = await postsApi.create({
+        communityName: input.communityName,
+        title: input.title,
+        body: input.body,
+        imageUrl: input.imageUrl,
+        linkUrl: input.linkUrl,
+        postType: input.postType,
+        pollOptions,
+        flair: input.flair,
+        isSpoiler: input.isSpoiler,
+        isNsfw: input.isNsfw,
+        isOc: input.isOc,
+      });
+      setPosts((prev) => [created, ...prev]);
+      setRecentPostIds((prev) => [created.id, ...prev.filter((id) => id !== created.id)].slice(0, 6));
+      showToast(`Posted to p/${input.communityName}`);
+      return created;
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to create post'));
+      return null;
     }
-    const pollOptions: PollOption[] | undefined =
-      input.postType === 'poll' && input.pollOptions && input.pollOptions.length >= 2
-        ? input.pollOptions.map((text, idx) => ({
-            id: `poll-${Date.now()}-${idx}`,
-            text,
-            votes: idx === 0 ? 1 : 0,
-          }))
-        : undefined;
-
-    const newPost: Post = {
-      id: `post-${Date.now()}`,
-      communityName: input.communityName,
-      authorId: currentUser.id,
-      authorUsername: currentUser.username,
-      postType: input.postType || (input.imageUrl ? 'image' : input.linkUrl ? 'link' : 'text'),
-      title: input.title.trim(),
-      body: input.body?.trim() || undefined,
-      imageUrl: input.imageUrl?.trim() || undefined,
-      linkUrl: input.linkUrl?.trim() || undefined,
-      linkDomain,
-      pollOptions,
-      userPollVoteId: pollOptions?.[0]?.id,
-      flair: input.flair || undefined,
-      isSpoiler: input.isSpoiler,
-      isNsfw: input.isNsfw,
-      isOc: input.isOc,
-      score: 1,
-      userVote: 1,
-      commentCount: 0,
-      repostCount: 0,
-      awardsCount: 0,
-      createdAt: 'Just now',
-      createdAtMs: Date.now(),
-      aiSummary: {
-        tldr: `Summary for "${input.title.trim()}" in p/${input.communityName}: ${
-          input.body?.trim().slice(0, 140) || 'A newly shared post awaiting community discussion.'
-        }`,
-        keyPoints: [
-          `Posted by u/${currentUser.username} in p/${input.communityName}.`,
-          input.flair ? `Tagged under "${input.flair}".` : 'Open for community feedback and replies.',
-        ],
-        sentiment: 'Fresh discussion',
-      },
-    };
-    setPosts((prev) => [newPost, ...prev]);
-    setRecentPostIds((prev) => [newPost.id, ...prev.filter((id) => id !== newPost.id)].slice(0, 5));
-    showToast(`Posted to p/${input.communityName}`);
-    return newPost;
   };
 
-  const editPost = (postId: string, title: string, body: string, flair?: string) => {
-    setPosts((prev) =>
-      prev.map((p) =>
-        p.id === postId ? { ...p, title: title.trim(), body: body.trim(), flair, isEdited: true } : p
-      )
-    );
-    showToast('Post updated');
+  const editPost = async (postId: string, title: string, body: string, flair?: string) => {
+    try {
+      const updated = await postsApi.update(postId, {
+        title: title.trim(),
+        body: body.trim(),
+        flair,
+      });
+      setPosts((prev) => prev.map((p) => (p.id === postId ? updated : p)));
+      showToast('Post updated');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to update post'));
+    }
   };
 
-  const deletePost = (postId: string) => {
-    setPosts((prev) => prev.filter((p) => p.id !== postId));
-    setRecentPostIds((prev) => prev.filter((id) => id !== postId));
-    showToast('Post deleted');
+  const deletePost = async (postId: string) => {
+    try {
+      await postsApi.remove(postId);
+      setPosts((prev) => prev.filter((p) => p.id !== postId));
+      setRecentPostIds((prev) => prev.filter((id) => id !== postId));
+      showToast('Post deleted');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to delete post'));
+    }
   };
 
-  const moderateRemovePost = (postId: string) => {
-    setPosts((prev) =>
-      prev.map((p) => (p.id === postId ? { ...p, isRemovedByMod: true, reportedReason: undefined } : p))
-    );
-    showToast('Post removed by moderator');
+  const moderateRemovePost = async (postId: string) => {
+    try {
+      const updated = await postsApi.moderate(postId, 'remove');
+      setPosts((prev) => prev.map((p) => (p.id === postId ? updated : p)));
+      showToast('Post removed by moderator');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to remove post'));
+    }
   };
 
-  const moderateApprovePost = (postId: string) => {
-    setPosts((prev) =>
-      prev.map((p) =>
-        p.id === postId
-          ? { ...p, isRemovedByMod: false, isApprovedByMod: true, reportedReason: undefined }
-          : p
-      )
-    );
-    showToast('Post approved by moderator');
+  const moderateApprovePost = async (postId: string) => {
+    try {
+      const updated = await postsApi.moderate(postId, 'approve');
+      setPosts((prev) => prev.map((p) => (p.id === postId ? updated : p)));
+      showToast('Post approved by moderator');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to approve post'));
+    }
   };
 
-  const togglePinPost = (postId: string) => {
-    setPosts((prev) =>
-      prev.map((p) => {
-        if (p.id !== postId) return p;
-        const nextPin = !p.isPinned;
-        showToast(nextPin ? 'Pinned to Community Highlights' : 'Unpinned from Community Highlights');
-        return { ...p, isPinned: nextPin };
-      })
-    );
+  const togglePinPost = async (postId: string) => {
+    try {
+      const updated = await postsApi.moderate(postId, 'pin');
+      setPosts((prev) => prev.map((p) => (p.id === postId ? updated : p)));
+      showToast(
+        updated.isPinned
+          ? 'Pinned to Community Highlights'
+          : 'Unpinned from Community Highlights'
+      );
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to update pin status'));
+    }
   };
 
-  const toggleLockPost = (postId: string) => {
-    setPosts((prev) =>
-      prev.map((p) => {
-        if (p.id !== postId) return p;
-        const nextLock = !p.isLocked;
-        showToast(nextLock ? 'Comments locked on post' : 'Comments unlocked on post');
-        return { ...p, isLocked: nextLock };
-      })
-    );
+  const toggleLockPost = async (postId: string) => {
+    try {
+      const updated = await postsApi.moderate(postId, 'lock');
+      setPosts((prev) => prev.map((p) => (p.id === postId ? updated : p)));
+      showToast(updated.isLocked ? 'Comments locked on post' : 'Comments unlocked on post');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to update lock status'));
+    }
   };
 
   const reportPost = (postId: string, reason: string) => {
@@ -805,81 +858,71 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Report submitted to community moderators');
   };
 
-  const addComment = (postId: string, body: string, parentId: string | null = null) => {
+  const addComment = async (postId: string, body: string, parentId: string | null = null) => {
     if (!currentUser) {
       setAuthModalOpen(true);
       return null;
     }
-    const targetPost = posts.find((p) => p.id === postId);
-    if (targetPost?.isLocked) {
-      showToast('Comments are locked on this post');
+    try {
+      const created = await commentsApi.create(postId, body, parentId);
+      setComments((prev) => [...prev, created]);
+      setPosts((prev) =>
+        prev.map((p) => (p.id === postId ? { ...p, commentCount: p.commentCount + 1 } : p))
+      );
+      showToast('Comment posted');
+      return created;
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to post comment'));
       return null;
     }
-    const newComment: Comment = {
-      id: `cm-${Date.now()}`,
-      postId,
-      parentId,
-      authorId: currentUser.id,
-      authorUsername: currentUser.username,
-      body: body.trim(),
-      score: 1,
-      userVote: 1,
-      createdAt: 'Just now',
-      createdAtMs: Date.now(),
-    };
-    setComments((prev) => [...prev, newComment]);
-    setPosts((prev) =>
-      prev.map((p) => (p.id === postId ? { ...p, commentCount: p.commentCount + 1 } : p))
-    );
-    showToast('Comment posted');
-    return newComment;
   };
 
-  const editComment = (commentId: string, body: string) => {
-    setComments((prev) =>
-      prev.map((c) => (c.id === commentId ? { ...c, body: body.trim(), isEdited: true } : c))
-    );
-    showToast('Comment updated');
-  };
-
-  const deleteComment = (commentId: string) => {
-    const target = comments.find((c) => c.id === commentId);
-    setComments((prev) => prev.filter((c) => c.id !== commentId));
-    if (target) {
-      setPosts((prev) =>
-        prev.map((p) =>
-          p.id === target.postId ? { ...p, commentCount: Math.max(0, p.commentCount - 1) } : p
-        )
-      );
+  const editComment = async (commentId: string, body: string) => {
+    try {
+      const updated = await commentsApi.update(commentId, body);
+      setComments((prev) => prev.map((c) => (c.id === commentId ? updated : c)));
+      showToast('Comment updated');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to update comment'));
     }
-    showToast('Comment deleted');
   };
 
-  const moderateRemoveComment = (commentId: string) => {
-    setComments((prev) =>
-      prev.map((c) =>
-        c.id === commentId
-          ? {
-              ...c,
-              isRemovedByMod: true,
-              reportedReason: undefined,
-              body: '[Removed by community moderator]',
-            }
-          : c
-      )
-    );
-    showToast('Comment removed by moderator');
+  const deleteComment = async (commentId: string) => {
+    const target = comments.find((c) => c.id === commentId);
+    try {
+      await commentsApi.remove(commentId);
+      setComments((prev) => prev.filter((c) => c.id !== commentId));
+      if (target) {
+        setPosts((prev) =>
+          prev.map((p) =>
+            p.id === target.postId ? { ...p, commentCount: Math.max(0, p.commentCount - 1) } : p
+          )
+        );
+      }
+      showToast('Comment deleted');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to delete comment'));
+    }
   };
 
-  const moderateApproveComment = (commentId: string) => {
-    setComments((prev) =>
-      prev.map((c) =>
-        c.id === commentId
-          ? { ...c, isRemovedByMod: false, isApprovedByMod: true, reportedReason: undefined }
-          : c
-      )
-    );
-    showToast('Comment approved');
+  const moderateRemoveComment = async (commentId: string) => {
+    try {
+      const updated = await commentsApi.moderate(commentId, 'remove');
+      setComments((prev) => prev.map((c) => (c.id === commentId ? updated : c)));
+      showToast('Comment removed by moderator');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to remove comment'));
+    }
+  };
+
+  const moderateApproveComment = async (commentId: string) => {
+    try {
+      const updated = await commentsApi.moderate(commentId, 'approve');
+      setComments((prev) => prev.map((c) => (c.id === commentId ? updated : c)));
+      showToast('Comment approved');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to approve comment'));
+    }
   };
 
   const reportComment = (commentId: string, reason: string) => {
@@ -889,86 +932,103 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Comment reported to moderators');
   };
 
-  const voteComment = (commentId: string, dir: 1 | -1) => {
+  const voteComment = async (commentId: string, dir: 1 | -1) => {
     if (!currentUser) {
       setAuthModalOpen(true);
       return;
     }
-    setComments((prev) =>
-      prev.map((c) => {
-        if (c.id !== commentId) return c;
-        const nextVote: VoteDirection = c.userVote === dir ? 0 : dir;
-        const delta = nextVote - c.userVote;
-        return { ...c, userVote: nextVote, score: c.score + delta };
-      })
-    );
+    try {
+      const updated = await commentsApi.vote(commentId, dir);
+      setComments((prev) => prev.map((c) => (c.id === commentId ? updated : c)));
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to vote on comment'));
+    }
   };
 
-  const awardComment = (commentId: string, awardLabel = 'Helpful Award') => {
+  const awardComment = async (commentId: string, awardLabel = 'Helpful Award') => {
     if (!currentUser) {
       setAuthModalOpen(true);
       return;
     }
-    setComments((prev) =>
-      prev.map((c) =>
-        c.id === commentId ? { ...c, awardsCount: (c.awardsCount ?? 0) + 1 } : c
-      )
-    );
-    showToast(`Gave "${awardLabel}" to comment!`);
+    try {
+      const updated = await commentsApi.award(commentId);
+      setComments((prev) => prev.map((c) => (c.id === commentId ? updated : c)));
+      showToast(`Gave "${awardLabel}" to comment!`);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to award comment'));
+    }
   };
 
-  const recordRecentPost = (postId: string) => {
-    setRecentPostIds((prev) => [postId, ...prev.filter((id) => id !== postId)].slice(0, 6));
-  };
+  const recordRecentPost = useCallback(
+    (postId: string) => {
+      setRecentPostIds((prev) => [postId, ...prev.filter((id) => id !== postId)].slice(0, 6));
+      if (currentUser) {
+        void socialApi.recordPost(postId).catch(() => {});
+      }
+    },
+    [currentUser]
+  );
 
   const clearRecentPosts = () => {
     setRecentPostIds([]);
     showToast('Recent posts cleared');
   };
 
-  const recordRecentCommunity = (communityName: string) => {
-    setRecentCommunities((prev) =>
-      [communityName, ...prev.filter((c) => c !== communityName)].slice(0, 5)
-    );
-  };
+  const recordRecentCommunity = useCallback(
+    (communityName: string) => {
+      setRecentCommunities((prev) =>
+        [communityName, ...prev.filter((c) => c !== communityName)].slice(0, 5)
+      );
+      if (currentUser) {
+        void socialApi.recordCommunity(communityName).catch(() => {});
+      }
+    },
+    [currentUser]
+  );
 
-  const toggleSavePost = (postId: string) => {
+  const toggleSavePost = async (postId: string) => {
     if (!currentUser) {
       setAuthModalOpen(true);
       return;
     }
-    const isSaved = savedPostIds.includes(postId);
-    setSavedPostIds((prev) =>
-      isSaved ? prev.filter((id) => id !== postId) : [postId, ...prev]
-    );
-    showToast(isSaved ? 'Removed from saved posts' : 'Post saved');
+    try {
+      const next = await socialApi.toggleSavedPost(postId);
+      setSavedPostIds(next);
+      showToast(next.includes(postId) ? 'Post saved' : 'Removed from saved posts');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to update saved posts'));
+    }
   };
 
-  const toggleSaveComment = (commentId: string) => {
+  const toggleSaveComment = async (commentId: string) => {
     if (!currentUser) {
       setAuthModalOpen(true);
       return;
     }
-    const isSaved = savedCommentIds.includes(commentId);
-    setSavedCommentIds((prev) =>
-      isSaved ? prev.filter((id) => id !== commentId) : [commentId, ...prev]
-    );
-    showToast(isSaved ? 'Comment unsaved' : 'Comment saved');
+    try {
+      const next = await socialApi.toggleSavedComment(commentId);
+      setSavedCommentIds(next);
+      showToast(next.includes(commentId) ? 'Comment saved' : 'Comment unsaved');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to update saved comments'));
+    }
   };
 
-  const toggleHidePost = (postId: string) => {
+  const toggleHidePost = async (postId: string) => {
     if (!currentUser) {
       setAuthModalOpen(true);
       return;
     }
-    const isHidden = hiddenPostIds.includes(postId);
-    setHiddenPostIds((prev) =>
-      isHidden ? prev.filter((id) => id !== postId) : [postId, ...prev]
-    );
-    showToast(isHidden ? 'Post unhidden' : 'Post hidden from feed');
+    try {
+      const next = await socialApi.toggleHiddenPost(postId);
+      setHiddenPostIds(next);
+      showToast(next.includes(postId) ? 'Post hidden from feed' : 'Post unhidden');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to update hidden posts'));
+    }
   };
 
-  const createCustomFeed = (input: {
+  const createCustomFeed = async (input: {
     name: string;
     description: string;
     isPrivate: boolean;
@@ -978,130 +1038,136 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setAuthModalOpen(true);
       return null;
     }
-    const slug =
-      input.name
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '') || `feed-${Date.now()}`;
-    const feed: CustomFeed = {
-      id: `cf-${Date.now()}`,
-      slug,
-      name: input.name.trim(),
-      description: input.description.trim(),
-      creatorUsername: currentUser.username,
-      isPrivate: input.isPrivate,
-      showOnProfile: input.showOnProfile,
-      communityNames: ['general', 'technology'],
-      isFavorite: false,
-    };
-    setCustomFeeds((prev) => [feed, ...prev]);
-    showToast(`Created custom feed "${feed.name}"`);
-    return feed;
+    try {
+      const feed = await workspaceApi.saveCustomFeed({
+        name: input.name.trim(),
+        description: input.description.trim(),
+        isPrivate: input.isPrivate,
+        showOnProfile: input.showOnProfile,
+        communityNames: ['general', 'technology'],
+        isFavorite: false,
+      });
+      setCustomFeeds((prev) => [feed, ...prev]);
+      showToast(`Created custom feed "${feed.name}"`);
+      return feed;
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to create custom feed'));
+      return null;
+    }
   };
 
-  const deleteCustomFeed = (feedId: string) => {
-    setCustomFeeds((prev) => prev.filter((f) => f.id !== feedId));
-    showToast('Custom feed deleted');
+  const deleteCustomFeed = async (feedId: string) => {
+    try {
+      await workspaceApi.deleteCustomFeed(feedId);
+      setCustomFeeds((prev) => prev.filter((f) => f.id !== feedId));
+      showToast('Custom feed deleted');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to delete custom feed'));
+    }
   };
 
-  const toggleCommunityInCustomFeed = (feedId: string, communityName: string) => {
-    setCustomFeeds((prev) =>
-      prev.map((f) => {
-        if (f.id !== feedId) return f;
-        const exists = f.communityNames.includes(communityName);
-        const next = exists
-          ? f.communityNames.filter((n) => n !== communityName)
-          : [...f.communityNames, communityName];
-        showToast(
-          exists
-            ? `Removed p/${communityName} from ${f.name}`
-            : `Added p/${communityName} to ${f.name}`
-        );
-        return { ...f, communityNames: next };
-      })
-    );
+  const toggleCommunityInCustomFeed = async (feedId: string, communityName: string) => {
+    const feed = customFeeds.find((f) => f.id === feedId);
+    if (!feed) return;
+    const exists = feed.communityNames.includes(communityName);
+    const nextCommunities = exists
+      ? feed.communityNames.filter((n) => n !== communityName)
+      : [...feed.communityNames, communityName];
+    try {
+      const updated = await workspaceApi.saveCustomFeed({
+        ...feed,
+        communityNames: nextCommunities,
+      });
+      setCustomFeeds((prev) => prev.map((f) => (f.id === feedId ? updated : f)));
+      showToast(
+        exists
+          ? `Removed p/${communityName} from ${feed.name}`
+          : `Added p/${communityName} to ${feed.name}`
+      );
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to update custom feed'));
+    }
   };
 
-  const toggleFavoriteCustomFeed = (feedId: string) => {
-    setCustomFeeds((prev) =>
-      prev.map((f) => (f.id === feedId ? { ...f, isFavorite: !f.isFavorite } : f))
-    );
+  const toggleFavoriteCustomFeed = async (feedId: string) => {
+    const feed = customFeeds.find((f) => f.id === feedId);
+    if (!feed) return;
+    try {
+      const updated = await workspaceApi.saveCustomFeed({
+        ...feed,
+        isFavorite: !feed.isFavorite,
+      });
+      setCustomFeeds((prev) => prev.map((f) => (f.id === feedId ? updated : f)));
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to update favorite status'));
+    }
   };
 
-  const saveDraft = (draft: Omit<DraftItem, 'id' | 'updatedAt'> & { id?: string }) => {
-    const item: DraftItem = {
-      id: draft.id || `draft-${Date.now()}`,
-      kind: draft.kind,
-      communityName: draft.communityName,
-      title: draft.title,
-      body: draft.body,
-      flair: draft.flair,
-      postType: draft.postType,
-      linkUrl: draft.linkUrl,
-      imageUrl: draft.imageUrl,
-      updatedAt: 'Saved just now',
-    };
-    setDrafts((prev) => [item, ...prev.filter((d) => d.id !== item.id)]);
-    showToast('Draft saved');
+  const saveDraft = async (draft: Omit<DraftItem, 'id' | 'updatedAt'> & { id?: string }) => {
+    try {
+      const saved = await workspaceApi.saveDraft(draft);
+      setDrafts((prev) => [saved, ...prev.filter((d) => d.id !== saved.id)]);
+      showToast('Draft saved');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to save draft'));
+    }
   };
 
-  const deleteDraft = (draftId: string) => {
-    setDrafts((prev) => prev.filter((d) => d.id !== draftId));
-    showToast('Draft deleted');
+  const deleteDraft = async (draftId: string) => {
+    try {
+      await workspaceApi.deleteDraft(draftId);
+      setDrafts((prev) => prev.filter((d) => d.id !== draftId));
+      showToast('Draft deleted');
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to delete draft'));
+    }
   };
 
-  const markAllNotificationsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+  const markAllNotificationsRead = async () => {
+    try {
+      const updated = await workspaceApi.markNotificationsRead();
+      setNotifications(updated);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to mark notifications read'));
+    }
   };
 
-  const markNotificationRead = (id: string) => {
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+  const markNotificationRead = async (id: string) => {
+    try {
+      const updated = await workspaceApi.markNotificationsRead(id);
+      setNotifications(updated);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to mark notification read'));
+    }
   };
 
-  const sendDirectMessage = (toUsername: string, subject: string, body: string) => {
+  const sendDirectMessage = async (toUsername: string, subject: string, body: string) => {
     if (!currentUser) {
       setAuthModalOpen(true);
       return;
     }
     const clean = toUsername.trim().replace(/^u\//i, '');
-    const msg: DirectMessageItem = {
-      id: `dm-${Date.now()}`,
-      fromUsername: currentUser.username,
-      toUsername: clean,
-      subject: subject.trim() || 'Message',
-      body: body.trim(),
-      timeAgo: 'Just now',
-      read: true,
-    };
-    setDirectMessages((prev) => [msg, ...prev]);
-    showToast(`Message sent to u/${clean}`);
+    try {
+      const msg = await workspaceApi.sendDirectMessage(clean, subject.trim() || 'Message', body.trim());
+      setDirectMessages((prev) => [msg, ...prev]);
+      showToast(`Message sent to u/${clean}`);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to send message'));
+    }
   };
 
   const markDirectMessageRead = (id: string) => {
     setDirectMessages((prev) => prev.map((m) => (m.id === id ? { ...m, read: true } : m)));
   };
 
-  const sendChatMessage = (conversationId: string, text: string) => {
+  const sendChatMessage = async (conversationId: string, text: string) => {
     if (!currentUser || !text.trim()) return;
-    setChatConversations((prev) =>
-      prev.map((c) => {
-        if (c.id !== conversationId) return c;
-        const msg = {
-          id: `m-${Date.now()}`,
-          senderUsername: currentUser.username,
-          text: text.trim(),
-          timestamp: 'Just now',
-        };
-        return {
-          ...c,
-          lastMessage: text.trim(),
-          lastTime: 'now',
-          unreadCount: 0,
-          messages: [...c.messages, msg],
-        };
-      })
-    );
+    try {
+      const updated = await workspaceApi.sendChatMessage(conversationId, text.trim());
+      setChatConversations((prev) => prev.map((c) => (c.id === conversationId ? updated : c)));
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to send chat message'));
+    }
   };
 
   const startChatWithUser = (username: string) => {
@@ -1156,6 +1222,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         theme,
         toggleTheme,
         setTheme,
+        isBootstrapping,
         users,
         currentUser,
         login,
@@ -1173,6 +1240,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         createCommunity,
         updateCommunityDetails,
         posts,
+        hasMorePosts,
+        isLoadingMorePosts,
+        loadMorePosts,
+        loadCommunityPosts,
+        loadPostById,
+        loadPostComments,
         votePost,
         votePollPost,
         awardPost,

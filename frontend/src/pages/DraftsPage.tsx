@@ -87,15 +87,15 @@ export const DraftsPage: React.FC = () => {
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => {
-                    const post = createPost({
+                  onClick={async () => {
+                    const post = await createPost({
                       communityName: d.communityName,
                       title: d.title,
                       body: d.body,
                       flair: d.flair,
                       postType: d.postType,
                     });
-                    deleteDraft(d.id);
+                    await deleteDraft(d.id);
                     if (post) {
                       navigate(`/p/${post.communityName}/comments/${post.id}`);
                     }

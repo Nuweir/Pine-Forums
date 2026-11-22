@@ -20,8 +20,10 @@ import {
 export const CommunityPage: React.FC = () => {
   const { name } = useParams<{ name: string }>();
   const {
+    isBootstrapping,
     communities,
     posts,
+    loadCommunityPosts,
     joinedCommunities,
     toggleJoinCommunity,
     toggleFavoriteCommunity,
@@ -40,6 +42,10 @@ export const CommunityPage: React.FC = () => {
   const [highlightsOpen, setHighlightsOpen] = useState(true);
   const [bellMenuOpen, setBellMenuOpen] = useState(false);
   const [commMenuOpen, setCommMenuOpen] = useState(false);
+  const [commPage, setCommPage] = useState(1);
+  const [commHasMore, setCommHasMore] = useState(false);
+  const [loadingPosts, setLoadingPosts] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const bellRef = useRef<HTMLDivElement>(null);
   const commMenuRef = useRef<HTMLDivElement>(null);
@@ -54,6 +60,32 @@ export const CommunityPage: React.FC = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [community?.name]);
+
+  useEffect(() => {
+    if (!community) return;
+    let cancelled = false;
+    setLoadingPosts(true);
+    setCommPage(1);
+    void loadCommunityPosts(community.name, 1, sort).then((hasMore) => {
+      if (!cancelled) {
+        setCommHasMore(hasMore);
+        setLoadingPosts(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [community, sort, loadCommunityPosts]);
+
+  const handleLoadMore = async () => {
+    if (!community || loadingMore || !commHasMore) return;
+    setLoadingMore(true);
+    const nextPage = commPage + 1;
+    const hasMore = await loadCommunityPosts(community.name, nextPage, sort);
+    setCommPage(nextPage);
+    setCommHasMore(hasMore);
+    setLoadingMore(false);
+  };
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -88,6 +120,24 @@ export const CommunityPage: React.FC = () => {
     () => communityPosts.filter((p) => p.isPinned && !p.isRemovedByMod),
     [communityPosts]
   );
+
+  if (isBootstrapping && !community) {
+    return (
+      <div className="w-full max-w-[732px] mx-auto px-4 pt-4 space-y-4">
+        <div
+          className="rounded-2xl border h-44 animate-pulse"
+          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+        />
+        {[0, 1].map((idx) => (
+          <div
+            key={idx}
+            className="rounded-2xl border p-4 h-28 animate-pulse"
+            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+          />
+        ))}
+      </div>
+    );
+  }
 
   if (!community) {
     return (
@@ -494,7 +544,24 @@ export const CommunityPage: React.FC = () => {
       </div>
 
       {/* Posts */}
-      {communityPosts.length === 0 ? (
+      {loadingPosts && communityPosts.length === 0 ? (
+        <div className="px-4 py-4 space-y-3">
+          {[0, 1, 2].map((idx) => (
+            <div
+              key={idx}
+              className="rounded-2xl border p-4 space-y-3 animate-pulse"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-hairline)',
+              }}
+            >
+              <div className="h-3 w-32 rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+              <div className="h-4 w-3/4 rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+              <div className="h-3 w-full rounded" style={{ backgroundColor: 'var(--border-hairline)' }} />
+            </div>
+          ))}
+        </div>
+      ) : communityPosts.length === 0 ? (
         <div className="px-4 py-12 text-center">
           <p className="font-serif-display text-lg font-bold mb-1">
             No posts in {community.displayName} yet
@@ -512,15 +579,35 @@ export const CommunityPage: React.FC = () => {
           </button>
         </div>
       ) : (
-        communityPosts.map((post) => (
-          <PostCard
-            key={post.id}
-            post={post}
-            showFlair
-            hideJoinButton
-            compact={viewMode === 'compact'}
-          />
-        ))
+        <>
+          {communityPosts.map((post) => (
+            <PostCard
+              key={post.id}
+              post={post}
+              showFlair
+              hideJoinButton
+              compact={viewMode === 'compact'}
+            />
+          ))}
+
+          {commHasMore && (
+            <div className="px-4 pt-6 flex justify-center">
+              <button
+                type="button"
+                disabled={loadingMore}
+                onClick={() => void handleLoadMore()}
+                className="h-9 px-6 rounded-full border text-[13px] font-semibold hover:opacity-85 cursor-pointer disabled:opacity-60"
+                style={{
+                  backgroundColor: 'var(--bg-pill)',
+                  borderColor: 'var(--border-hairline)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                {loadingMore ? 'Loading...' : 'Load more posts'}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

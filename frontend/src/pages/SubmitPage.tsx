@@ -57,14 +57,14 @@ export const SubmitPage: React.FC = () => {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser) {
       setAuthModalOpen(true);
       return;
     }
     if (!title.trim()) return;
-    const created = createPost({
+    const created = await createPost({
       communityName,
       title,
       body,

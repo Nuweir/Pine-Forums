@@ -611,7 +611,7 @@ export const RightSidebar: React.FC = () => {
                 )}
               </div>
 
-              <div className="text-[11px] font-semibold mt-2.5" style={{ color: 'var(--text-secondary)' }}>
+              <div className="text-[11px] font-semibold mt-2.5 tabular-nums" style={{ color: 'var(--text-secondary)' }}>
                 {activeProfileUser.followersCount ?? 0} followers
               </div>
             </div>
@@ -811,7 +811,7 @@ export const RightSidebar: React.FC = () => {
                         >
                           {comm.displayName}
                         </Link>
-                        <span className="block text-[9px]" style={{ color: 'var(--text-secondary)' }}>
+                        <span className="block text-[9px] tabular-nums" style={{ color: 'var(--text-secondary)' }}>
                           {comm.memberCountLabel}
                         </span>
                       </div>
@@ -820,7 +820,7 @@ export const RightSidebar: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => toggleJoinCommunity(comm.name)}
-                      className="shrink-0 w-[54px] h-[25px] rounded-full text-[9px] font-bold border transition-colors cursor-pointer flex items-center justify-center"
+                      className="shrink-0 w-[54px] h-[25px] rounded-full text-[9px] font-bold border transition-all duration-150 active:scale-95 cursor-pointer flex items-center justify-center"
                       style={
                         isJoined
                           ? {
@@ -902,7 +902,7 @@ export const RightSidebar: React.FC = () => {
                       >
                         {post.title}
                       </h3>
-                      <div className="text-[9px]" style={{ color: 'var(--text-secondary)' }}>
+                      <div className="text-[9px] tabular-nums" style={{ color: 'var(--text-secondary)' }}>
                         {formatCount(post.score)} upvotes • {formatCount(post.commentCount)} comments
                       </div>
                     </div>
