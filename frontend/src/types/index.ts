@@ -1,3 +1,10 @@
+import type {
+  AgentRobotAvatarAction,
+  AgentRobotAvatarMotion,
+  AgentRobotAvatarWakeOn,
+  AvatarAccessory,
+} from '@ai-calypse/avatar-studio';
+
 export type ThemeMode = 'light' | 'dark';
 
 export type SortOption = 'best' | 'hot' | 'new' | 'top' | 'rising';
@@ -18,6 +25,33 @@ export interface PollOption {
   votes: number;
 }
 
+export interface AvatarStudioConfig {
+  appearance: {
+    antenna?: boolean;
+    bodyShape?: string;
+    shapeSeed?: number;
+    body?: string;
+    eyes?: string;
+    accessoryColor?: string;
+    matchEyes?: boolean;
+    accessory?: AvatarAccessory;
+    eyeSize?: number;
+    spacing?: number;
+    headRoundness?: number;
+  };
+  behavior?: {
+    antennaFlash?: boolean;
+    pointerFollow?: boolean;
+    loop?: boolean;
+    pressSqueeze?: boolean;
+    antennaDrag?: boolean;
+    motion?: AgentRobotAvatarMotion;
+    wakeOn?: AgentRobotAvatarWakeOn;
+    autoSleep?: number;
+  };
+  action?: AgentRobotAvatarAction;
+}
+
 export interface User {
   id: string;
   username: string;
@@ -30,7 +64,9 @@ export interface User {
   cakeDay: string;
   isOnline: boolean;
   avatarColor?: string;
-  avatarAccessory?: 'none' | 'glasses' | 'crown' | 'headphones' | 'beanie';
+  avatarAccessory?: AvatarAccessory;
+  avatarSvg?: string;
+  avatarConfig?: AvatarStudioConfig;
   bannerColor?: string;
   followersCount?: number;
   isFollowed?: boolean;

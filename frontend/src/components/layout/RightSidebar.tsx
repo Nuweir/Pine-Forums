@@ -532,9 +532,7 @@ export const RightSidebar: React.FC = () => {
           <div
             className="h-20 w-full relative"
             style={{
-              background:
-                activeProfileUser.bannerColor ||
-                'linear-gradient(135deg, #78350F 0%, #C2410C 60%, #F59E0B 100%)',
+              backgroundColor: activeProfileUser.bannerColor || '#1e293b',
             }}
           >
             {currentUser?.id === activeProfileUser.id && (

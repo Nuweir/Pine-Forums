@@ -44,7 +44,8 @@ interface AppContextValue {
   updateAvatarStyle: (
     avatarColor: string,
     accessory: User['avatarAccessory'],
-    bannerColor?: string
+    bannerColor?: string,
+    avatarConfig?: User['avatarConfig']
   ) => Promise<void>;
   toggleFollowUser: (username: string) => Promise<void>;
 
@@ -472,7 +473,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const updateAvatarStyle = async (
     avatarColor: string,
     accessory: User['avatarAccessory'],
-    bannerColor?: string
+    bannerColor?: string,
+    avatarConfig?: User['avatarConfig']
   ) => {
     if (!currentUser) return;
     try {
@@ -480,6 +482,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         avatarColor,
         avatarAccessory: accessory,
         bannerColor: bannerColor || currentUser.bannerColor,
+        avatarConfig: avatarConfig ?? currentUser.avatarConfig,
       });
       setCurrentUser(updated);
       setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));

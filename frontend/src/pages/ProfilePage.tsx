@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import { UserAvatar } from '../components/avatar/UserAvatar';
 import type { SortOption } from '../types';
 import { PostCard } from '../components/feed/PostCard';
 import { CameraIcon, ChatIcon, CommunityAvatar, EyeIcon, PlusIcon, UserSearchIcon } from '../components/icons/PineIcons';
@@ -127,15 +128,7 @@ export const ProfilePage: React.FC = () => {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="relative">
-              <div
-                className="w-16 h-16 rounded-full flex items-center justify-center font-serif-display text-2xl font-bold"
-                style={{
-                  backgroundColor: profileUser.avatarColor || 'var(--avatar-bg)',
-                  color: 'var(--avatar-ink)',
-                }}
-              >
-                {profileUser.initial}
-              </div>
+              <UserAvatar user={profileUser} interactive size={96} textClass="text-2xl font-serif-display" />
               {isOwnProfile ? (
                 <button
                   type="button"

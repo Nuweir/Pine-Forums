@@ -332,7 +332,7 @@ export const SettingsPage: React.FC = () => {
                 <div>
                   <div className="text-[13px] font-semibold">Avatar &amp; Profile Banner</div>
                   <div className="text-[12px]" style={{ color: 'var(--text-secondary)' }}>
-                    Customize your avatar color, accessories, and banner gradient.
+                    Customize your avatar color, accessories, and banner color.
                   </div>
                 </div>
                 <button

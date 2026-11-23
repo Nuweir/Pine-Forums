@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
+import { UserAvatar } from '../avatar/UserAvatar';
 import {
   BellIcon,
   ChatIcon,
@@ -634,12 +635,8 @@ export const TopNav: React.FC = () => {
                 aria-label="User menu"
                 aria-expanded={userMenuOpen}
                 className="relative w-9 h-9 rounded-full flex items-center justify-center font-serif-display font-bold text-[15px] cursor-pointer"
-                style={{
-                  backgroundColor: currentUser.avatarColor || 'var(--avatar-bg)',
-                  color: 'var(--avatar-ink)',
-                }}
               >
-                {currentUser.initial}
+                <UserAvatar user={currentUser} size={36} textClass="text-[15px] font-serif-display" />
                 <span
                   className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2"
                   style={{
@@ -663,15 +660,7 @@ export const TopNav: React.FC = () => {
                     onClick={() => setUserMenuOpen(false)}
                     className="flex items-center gap-3 px-4 py-2.5 hover:opacity-80"
                   >
-                    <span
-                      className="w-8 h-8 rounded-full flex items-center justify-center font-serif-display font-bold text-[13px] shrink-0"
-                      style={{
-                        backgroundColor: currentUser.avatarColor || 'var(--avatar-bg)',
-                        color: 'var(--avatar-ink)',
-                      }}
-                    >
-                      {currentUser.initial}
-                    </span>
+                    <UserAvatar user={currentUser} size={32} textClass="text-[13px] font-serif-display" />
                     <div className="min-w-0">
                       <div className="text-[13px] font-semibold">View Profile</div>
                       <div className="text-[11px] truncate" style={{ color: 'var(--text-secondary)' }}>

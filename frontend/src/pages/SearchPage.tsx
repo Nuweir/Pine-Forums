@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { searchApi, type SearchResults } from '../api';
 import { useApp } from '../context/AppContext';
+import { UserAvatar } from '../components/avatar/UserAvatar';
 import { PostCard } from '../components/feed/PostCard';
 import { ChevronDownIcon, CommunityAvatar } from '../components/icons/PineIcons';
 
@@ -463,15 +464,7 @@ export const SearchPage: React.FC = () => {
                   borderColor: 'var(--border-hairline)',
                 }}
               >
-                <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center font-serif-display font-bold"
-                  style={{
-                    backgroundColor: u.avatarColor || 'var(--avatar-bg)',
-                    color: 'var(--avatar-ink)',
-                  }}
-                >
-                  {u.initial}
-                </div>
+                <UserAvatar user={u} size={40} textClass="font-serif-display" />
                 <div className="min-w-0">
                   <div className="text-[14px] font-semibold">{u.displayName}</div>
                   <div className="text-[12px]" style={{ color: 'var(--text-secondary)' }}>

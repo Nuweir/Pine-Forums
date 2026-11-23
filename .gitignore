@@ -23,3 +23,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 *.local
+
+# Alternative UI prototype
+supplementary material/alt ui design choice/aqua-frontend/
