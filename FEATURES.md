@@ -33,24 +33,37 @@
 
 ## Remaining Features to Implement
 
-### Backend & Database
-- [ ] Set up Node.js and Express backend server connected to a NoSQL database (MongoDB)
-- [ ] Design database collections and indexes for users, communities, posts, votes, comments, chats, notifications, custom feeds, and drafts
-- [ ] Implement authentication and session management with password hashing
+### Core Backend (PHP 8.3) & NoSQL Database (MongoDB + Redis)
+- [ ] Set up PHP 8.3 REST API backend (`ext-mongodb` & `ext-redis`) connected to MongoDB 7 (Replica Set / MongoDB Atlas) and Redis 7
+- [ ] Design MongoDB collections, embedded BSON schemas, and compound/text indexes for users, communities, memberships, posts, votes, comments, chats, notifications, custom feeds, and drafts
+- [ ] Configure Redis caching layer for hot feed pages, AI summaries, rate limiting, and shared PHP/Rust auth sessions & online presence
+- [ ] Implement authentication and shared `HttpOnly` cookie session / HMAC-JWT management with Argon2id/bcrypt password hashing
 - [ ] Implement user profile, avatar configuration, and user follow endpoints
 - [ ] Implement community management, membership, and moderator permission endpoints
-- [ ] Implement post creation, editing, deletion, sorting, and server-side pagination endpoints
-- [ ] Implement atomic concurrent voting on posts and comments so simultaneous votes update scores accurately
+- [ ] Implement post creation, editing, deletion, MongoDB aggregation sorting (Best, Hot, New, Top, Rising), and server-side pagination endpoints
+- [ ] Implement atomic concurrent voting on posts, comments, and polls using MongoDB unique compound indexes (`{ postId: 1, userId: 1 }`), multi-document ACID transactions (`withTransaction`), and atomic `$inc` score updates
 - [ ] Implement nested comment creation, editing, deletion, and voting endpoints
 - [ ] Implement community moderation endpoints restricted to community creators and moderators
-- [ ] Implement search endpoint across communities, posts, and users
-- [ ] Integrate real generative AI service for post summarization
-- [ ] Implement backend endpoints and real-time updates for chat, notifications, direct messages, custom feeds, drafts, saved items, and achievements
+- [ ] Implement MongoDB text/regex search endpoint across communities, posts, comments, and users
+- [ ] Integrate real generative AI service (Gemini / GitHub Models) for post summarization with MongoDB & Redis caching
+- [ ] Implement workspace & social endpoints for notifications, direct messages, custom feeds, drafts, saved/hidden items, and achievements
+
+### Real-Time Chat Microservice (Rust)
+- [ ] Set up Rust chat microservice (Axum + Tokio + async `mongodb` driver + `redis`)
+- [ ] Implement shared session/cookie authentication middleware between PHP and Rust
+- [ ] Implement REST chat history and message persistence endpoints (`/api/workspace/chats` and `/api/workspace/chats/:chatId/messages`) against MongoDB
+- [ ] Implement WebSocket server (`/ws/chat`) with Redis Pub/Sub message broadcasting and real-time online user presence tracking
 
 ### Integration, Documentation & Deployment
-- [ ] Connect the frontend to the live backend API and database
-- [ ] Verify end-to-end flows and concurrent voting behavior against the database
-- [ ] Create the database schema diagram
-- [ ] Create API documentation (Swagger / OpenAPI or Postman)
+- [ ] Configure Nginx reverse proxy and Docker Compose stack routing `/api/workspace/chats*` and `/ws/chat` to Rust and `/api/*` to PHP-FPM
+- [ ] Connect the React frontend (`VITE_USE_MOCKS=false`) to the live PHP REST API and Rust WebSocket server
+- [ ] Verify end-to-end flows and run parallel stress tests for concurrent voting behavior against MongoDB
+- [ ] Create the NoSQL database collection & schema diagram
+- [ ] Create API documentation (OpenAPI 3.1 / Swagger UI served at `/api/docs` or Postman collection)
 - [ ] Document individual team member contributions
-- [ ] Deploy the full-stack application and database for public access across devices
+- [ ] Deploy the full-stack application (MongoDB Atlas + Docker host via GitHub Student Developer Pack + custom domain on Cloudflare) for public access across devices
+
+## Indecisive
+- [ ] On-device pretrained machine learning age verification via camera before unlocking mature or NSFW posts
+- [ ] Pretrained machine learning auto-moderation for flagging sensitive or rule-breaking posts and comments into the moderation queue
+
