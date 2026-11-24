@@ -34,10 +34,10 @@
 ## Remaining Features to Implement
 
 ### Core Backend (PHP 8.3) & NoSQL Database (MongoDB + Redis)
-- [ ] Set up PHP 8.3 REST API backend (`ext-mongodb` & `ext-redis`) connected to MongoDB 7 (Replica Set / MongoDB Atlas) and Redis 7
-- [ ] Design MongoDB collections, embedded BSON schemas, and compound/text indexes for users, communities, memberships, posts, votes, comments, chats, notifications, custom feeds, and drafts
+- [x] Set up PHP 8.3 REST API backend (`ext-mongodb` & `ext-redis`) connected to MongoDB 7 (Replica Set / MongoDB Atlas) and Redis 7
+- [x] Design MongoDB collections, embedded BSON schemas, and compound/text indexes for users, communities, memberships, posts, votes, comments, chats, notifications, custom feeds, and drafts
 - [ ] Configure Redis caching layer for hot feed pages, AI summaries, rate limiting, and shared PHP/Rust auth sessions & online presence
-- [ ] Implement authentication and shared `HttpOnly` cookie session / HMAC-JWT management with Argon2id/bcrypt password hashing
+- [x] Implement authentication and shared `HttpOnly` cookie session / HMAC-JWT management with Argon2id/bcrypt password hashing
 - [ ] Implement user profile, avatar configuration, and user follow endpoints
 - [ ] Implement community management, membership, and moderator permission endpoints
 - [ ] Implement post creation, editing, deletion, MongoDB aggregation sorting (Best, Hot, New, Top, Rising), and server-side pagination endpoints
@@ -49,13 +49,13 @@
 - [ ] Implement workspace & social endpoints for notifications, direct messages, custom feeds, drafts, saved/hidden items, and achievements
 
 ### Real-Time Chat Microservice (Rust)
-- [ ] Set up Rust chat microservice (Axum + Tokio + async `mongodb` driver + `redis`)
-- [ ] Implement shared session/cookie authentication middleware between PHP and Rust
+- [x] Set up Rust chat microservice (Axum + Tokio + async `mongodb` driver + `redis`)
+- [x] Implement shared session/cookie authentication middleware between PHP and Rust
 - [ ] Implement REST chat history and message persistence endpoints (`/api/workspace/chats` and `/api/workspace/chats/:chatId/messages`) against MongoDB
 - [ ] Implement WebSocket server (`/ws/chat`) with Redis Pub/Sub message broadcasting and real-time online user presence tracking
 
 ### Integration, Documentation & Deployment
-- [ ] Configure Nginx reverse proxy and Docker Compose stack routing `/api/workspace/chats*` and `/ws/chat` to Rust and `/api/*` to PHP-FPM
+- [x] Configure Nginx reverse proxy and Docker Compose stack routing `/api/workspace/chats*` and `/ws/chat` to Rust and `/api/*` to PHP-FPM
 - [ ] Connect the React frontend (`VITE_USE_MOCKS=false`) to the live PHP REST API and Rust WebSocket server
 - [ ] Verify end-to-end flows and run parallel stress tests for concurrent voting behavior against MongoDB
 - [ ] Create the NoSQL database collection & schema diagram

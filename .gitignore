@@ -26,3 +26,7 @@ Thumbs.db
 
 # Alternative UI prototype
 supplementary material/alt ui design choice
+
+# Backend dependencies & build outputs
+backend/php-api/vendor/
+backend/rust-chat/target/

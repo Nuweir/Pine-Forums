@@ -8,9 +8,12 @@
 ```text
 .
 ├── frontend/       # React + TypeScript + Vite client application
+├── backend/
+│   ├── php-api/    # PHP 8.3 REST API (MongoDB + Redis)
+│   └── rust-chat/  # Rust Axum real-time chat service
+├── infra/          # Nginx gateway and MongoDB replica set init
 ├── design/         # Design source files (Figma and PDF exports)
-├── docs/           # Project specifications and UI documentation
-└── backend/        # (Upcoming) Backend API and persistence layer
+└── docs/           # Project specifications and UI documentation
 ```
 
 ## Frontend Development
@@ -19,5 +22,13 @@
 cd frontend
 npm install
 npm run dev
+```
+
+## Backend Development
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+docker compose exec php-api php scripts/seed_mongo.php
 ```
 

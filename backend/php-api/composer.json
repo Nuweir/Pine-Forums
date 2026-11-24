@@ -1,0 +1,19 @@
+{
+    "name": "pine-forums/php-api",
+    "description": "Pine Forums PHP 8.3 Core REST API",
+    "type": "project",
+    "require": {
+        "php": ">=8.3",
+        "ext-mongodb": "*",
+        "ext-redis": "*",
+        "mongodb/mongodb": "^1.20"
+    },
+    "autoload": {
+        "psr-4": {
+            "Pine\\": "src/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
