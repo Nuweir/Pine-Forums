@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
     libssl-dev \
     pkg-config \
-    && pecl install mongodb redis \
+    && pecl install mongodb-1.21.2 redis \
     && docker-php-ext-enable mongodb redis \
     && rm -rf /var/lib/apt/lists/*
 
