@@ -45,7 +45,7 @@
 - [ ] Implement nested comment creation, editing, deletion, and voting endpoints
 - [ ] Implement community moderation endpoints restricted to community creators and moderators
 - [ ] Implement MongoDB text/regex search endpoint across communities, posts, comments, and users
-- [ ] Integrate real generative AI service (Gemini / GitHub Models) for post summarization with MongoDB & Redis caching
+- [x] Integrate real generative AI service (OpenRouter) for post summarization with MongoDB & Redis caching
 - [ ] Implement workspace & social endpoints for notifications, direct messages, custom feeds, drafts, saved/hidden items, and achievements
 
 ### Real-Time Chat Microservice (Rust)

@@ -8,6 +8,7 @@ use Pine\Config\Env;
 use Pine\Config\MongoConnection;
 use Pine\Config\RedisClient;
 use Pine\Controllers\AuthController;
+use Pine\Controllers\PostSummaryController;
 use Pine\Http\AuthMiddleware;
 use Pine\Http\HttpException;
 use Pine\Http\Request;
@@ -35,6 +36,9 @@ $router->get('/api/auth/me', [$authController, 'me']);
 $router->post('/api/auth/register', [$authController, 'register']);
 $router->post('/api/auth/login', [$authController, 'login']);
 $router->post('/api/auth/logout', [$authController, 'logout']);
+
+$postSummaryController = new PostSummaryController();
+$router->post('/api/posts/:postId/summary', [$postSummaryController, 'summarize']);
 
 try {
     $request = AuthMiddleware::authenticate(Request::fromGlobals());
