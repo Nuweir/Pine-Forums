@@ -1,0 +1,127 @@
+<mxfile host="Electron" agent="Antigravity" version="24.7.17">
+  <diagram id="data-model-er" name="MongoDB Data Model">
+    <mxGraphModel dx="1420" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1350" pageHeight="820" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="grp_ws" value="&lt;b&gt;Workspace &amp;amp; Messaging&lt;/b&gt;" style="swimlane;startSize=24;fillColor=#FAF6F0;strokeColor=#E2D7C8;fontColor=#1E1814;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="30" width="250" height="670" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_custom_feeds" value="&lt;b&gt;Custom Feed&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&amp;nbsp;PK Feed ID&lt;br&gt;&amp;nbsp;UK Slug&lt;br&gt;&amp;nbsp;FK Creator Username&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Name, Description, Visibility&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Included Communities List&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=top;spacingTop=4;fillColor=#FFFFFF;strokeColor=#6B5D52;fontColor=#1E1814;" vertex="1" parent="grp_ws">
+          <mxGeometry x="15" y="40" width="220" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_drafts" value="&lt;b&gt;Draft&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&amp;nbsp;PK Draft ID&lt;br&gt;&amp;nbsp;FK User ID&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Kind (Post / Comment)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Target Community, Title, Body&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Post Type, Flair, Updated Time&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=top;spacingTop=4;fillColor=#FFFFFF;strokeColor=#6B5D52;fontColor=#1E1814;" vertex="1" parent="grp_ws">
+          <mxGeometry x="15" y="190" width="220" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_notifications" value="&lt;b&gt;Notification&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&amp;nbsp;PK Notification ID&lt;br&gt;&amp;nbsp;FK User ID&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Event Type, Title, Body, Target Link&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Read Status, Created Time&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=top;spacingTop=4;fillColor=#FFFFFF;strokeColor=#6B5D52;fontColor=#1E1814;" vertex="1" parent="grp_ws">
+          <mxGeometry x="15" y="340" width="220" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_direct_messages" value="&lt;b&gt;Direct Message&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&amp;nbsp;PK Message ID&lt;br&gt;&amp;nbsp;FK Sender Username&lt;br&gt;&amp;nbsp;FK Recipient Username&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Subject, Body, Read Status, Time&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=top;spacingTop=4;fillColor=#FFFFFF;strokeColor=#6B5D52;fontColor=#1E1814;" vertex="1" parent="grp_ws">
+          <mxGeometry x="15" y="485" width="220" height="115" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_users" value="&lt;b&gt;User&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&amp;nbsp;PK User ID&lt;br&gt;&amp;nbsp;UK Normalized Username&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Display Name, Bio, Age Verification&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Argon2id Password Digest&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Total, Post &amp;amp; Comment Karma&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Avatar Style Config, Social Links&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Followed Users, Saved/Hidden Lists&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Achievements, Created Time&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=top;spacingTop=4;fillColor=#FDECE2;strokeColor=#C2410C;strokeWidth=1.5;fontColor=#1E1814;" vertex="1" parent="1">
+          <mxGeometry x="355" y="55" width="245" height="190" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_community_members" value="&lt;b&gt;Community Membership&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&amp;nbsp;PK Membership ID&lt;br&gt;&amp;nbsp;UK Community Name, User ID&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Role (Member / Mod / Creator)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Favorite, Muted, Notification Level&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Joined Timestamp&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=top;spacingTop=4;fillColor=#FFFFFF;strokeColor=#4A3F37;fontColor=#1E1814;" vertex="1" parent="1">
+          <mxGeometry x="395" y="305" width="205" height="125" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_communities" value="&lt;b&gt;Community&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&amp;nbsp;PK Community ID&lt;br&gt;&amp;nbsp;UK Normalized Slug&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Display Name, Category, Privacy Mode&lt;br&gt;&amp;nbsp;FK Creator User ID&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Member Count, Flairs, Rules&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Welcome Guide, Bookmarks&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Created Timestamp&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=top;spacingTop=4;fillColor=#FDECE2;strokeColor=#C2410C;strokeWidth=1.5;fontColor=#1E1814;" vertex="1" parent="1">
+          <mxGeometry x="355" y="495" width="245" height="165" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_posts" value="&lt;b&gt;Post&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&amp;nbsp;PK Post ID&lt;br&gt;&amp;nbsp;FK Community Slug&lt;br&gt;&amp;nbsp;FK Author User ID&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Post Format (Text, Media, Link, Poll)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Title, Body, Flair, Crosspost Origin&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Score, Comment &amp;amp; Award Counters&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Pinned, Locked, NSFW, Moderation Flags&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Cached AI Summary (TL;DR, Points, Tone)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Created &amp;amp; Updated Timestamps&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=top;spacingTop=4;fillColor=#FDECE2;strokeColor=#C2410C;strokeWidth=1.5;fontColor=#1E1814;" vertex="1" parent="1">
+          <mxGeometry x="695" y="55" width="265" height="205" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_comments" value="&lt;b&gt;Comment&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&amp;nbsp;PK Comment ID&lt;br&gt;&amp;nbsp;FK Post ID&lt;br&gt;&amp;nbsp;FK Parent Comment ID (Nullable)&lt;br&gt;&amp;nbsp;FK Author User ID&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Body Text, Score, Awards&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Edited &amp;amp; Moderation State&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Created &amp;amp; Updated Timestamps&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=top;spacingTop=4;fillColor=#FDECE2;strokeColor=#C2410C;strokeWidth=1.5;fontColor=#1E1814;" vertex="1" parent="1">
+          <mxGeometry x="695" y="340" width="265" height="165" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="grp_votes" value="&lt;b&gt;Transactional Vote Ledgers&lt;/b&gt;" style="swimlane;startSize=24;fillColor=#FAF6F0;strokeColor=#E2D7C8;fontColor=#1E1814;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1055" y="30" width="265" height="420" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_post_votes" value="&lt;b&gt;Post Vote Ledger&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&amp;nbsp;PK Ledger ID&lt;br&gt;&amp;nbsp;UK Post ID, User ID&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Direction (+1 / -1), Updated Time&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=top;spacingTop=4;fillColor=#FFFFFF;strokeColor=#6B5D52;fontColor=#1E1814;" vertex="1" parent="grp_votes">
+          <mxGeometry x="15" y="40" width="235" height="98" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_poll_votes" value="&lt;b&gt;Poll Vote Ledger&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&amp;nbsp;PK Ledger ID&lt;br&gt;&amp;nbsp;UK Post ID, User ID&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Selected Option ID, Updated Time&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=top;spacingTop=4;fillColor=#FFFFFF;strokeColor=#6B5D52;fontColor=#1E1814;" vertex="1" parent="grp_votes">
+          <mxGeometry x="15" y="162" width="235" height="98" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_comment_votes" value="&lt;b&gt;Comment Vote Ledger&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&amp;nbsp;PK Ledger ID&lt;br&gt;&amp;nbsp;UK Comment ID, User ID&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Direction (+1 / -1), Updated Time&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=top;spacingTop=4;fillColor=#FFFFFF;strokeColor=#6B5D52;fontColor=#1E1814;" vertex="1" parent="grp_votes">
+          <mxGeometry x="15" y="295" width="235" height="98" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="grp_chat" value="&lt;b&gt;Real-Time Chat Domain&lt;/b&gt;" style="swimlane;startSize=24;fillColor=#FAF6F0;strokeColor=#E2D7C8;fontColor=#1E1814;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1055" y="475" width="265" height="295" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_chat_conv" value="&lt;b&gt;Chat Conversation&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&amp;nbsp;PK Conversation ID&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Title, Group Flag, Participants&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Last Message Preview &amp;amp; Time&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Per-Participant Unread Counts&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=top;spacingTop=4;fillColor=#FFFFFF;strokeColor=#6B5D52;fontColor=#1E1814;" vertex="1" parent="grp_chat">
+          <mxGeometry x="15" y="38" width="235" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_chat_msg" value="&lt;b&gt;Chat Message&lt;/b&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;&amp;nbsp;PK Message ID&lt;br&gt;&amp;nbsp;FK Conversation ID&lt;br&gt;&amp;nbsp;FK Sender Username&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Body Text, Reactions, Created Time&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=top;spacingTop=4;fillColor=#FFFFFF;strokeColor=#6B5D52;fontColor=#1E1814;" vertex="1" parent="grp_chat">
+          <mxGeometry x="15" y="172" width="235" height="105" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rel_u_cf" value="creates" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#6B5D52;fontColor=#6B5D52;exitX=0;exitY=0.2;entryX=1;entryY=0.5;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_users" target="e_custom_feeds" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_u_dr" value="owns" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#6B5D52;fontColor=#6B5D52;exitX=0;exitY=0.45;entryX=1;entryY=0.5;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_users" target="e_drafts" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_u_no" value="receives" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#6B5D52;fontColor=#6B5D52;exitX=0;exitY=0.7;entryX=1;entryY=0.5;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_users" target="e_notifications" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_u_dm" value="sends / receives" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#6B5D52;fontColor=#6B5D52;exitX=0;exitY=0.9;entryX=1;entryY=0.5;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_users" target="e_direct_messages" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rel_u_cm" value="joins" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#4A3F37;fontColor=#4A3F37;exitX=0.58;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_users" target="e_community_members" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_c_cm" value="has" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#4A3F37;fontColor=#4A3F37;exitX=0.58;exitY=0;entryX=0.5;entryY=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_communities" target="e_community_members" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_u_c" value="creates" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#4A3F37;fontColor=#4A3F37;exitX=0.07;exitY=1;entryX=0.07;entryY=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_users" target="e_communities" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rel_u_p" value="authors" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#C2410C;fontColor=#9A3412;exitX=1;exitY=0.35;entryX=0;entryY=0.32;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_users" target="e_posts" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_c_p" value="contains" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#C2410C;fontColor=#9A3412;exitX=1;exitY=0.3;entryX=0;entryY=0.68;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_communities" target="e_posts" parent="1">
+          <mxGeometry x="-0.3" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_u_com" value="authors" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#C2410C;fontColor=#9A3412;exitX=1;exitY=0.82;entryX=0;entryY=0.35;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_users" target="e_comments" parent="1">
+          <mxGeometry x="-0.2" relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rel_p_com" value="has" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#C2410C;fontColor=#9A3412;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_posts" target="e_comments" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_com_self" value="threads (parent)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#6B5D52;fontColor=#6B5D52;exitX=0.85;exitY=1;entryX=1;entryY=0.85;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_comments" target="e_comments" parent="1">
+          <mxGeometry x="0.1" relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rel_p_pv" value="receives" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#6B5D52;fontColor=#6B5D52;exitX=1;exitY=0.28;entryX=0;entryY=0.5;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_posts" target="e_post_votes" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_p_plv" value="receives" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#6B5D52;fontColor=#6B5D52;exitX=1;exitY=0.78;entryX=0;entryY=0.5;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_posts" target="e_poll_votes" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_com_cv" value="receives" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#6B5D52;fontColor=#6B5D52;exitX=1;exitY=0.5;entryX=0;entryY=0.5;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_comments" target="e_comment_votes" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rel_cc_cm" value="contains" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#4A3F37;fontColor=#4A3F37;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" source="e_chat_conv" target="e_chat_msg" parent="grp_chat">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rel_note" value="&lt;b&gt;Reference Note:&lt;/b&gt; All three vote ledgers bind to User ID; Chat Conversation participants and Chat Message senders reference User accounts." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=#FAF6F0;strokeColor=#E2D7C8;fontColor=#6B5D52;fontSize=11;rounded=1;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="355" y="705" width="605" height="48" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

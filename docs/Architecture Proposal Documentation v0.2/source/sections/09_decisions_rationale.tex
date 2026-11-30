@@ -1,0 +1,28 @@
+\clearpage
+\section{Architectural Decisions and Rationale}
+\label{sec:decisions_rationale}
+
+Table~\ref{tab:decisions} consolidates the core architectural decisions governing the Pine Forums platform along with their design rationales.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Key Architectural Decisions and Technical Rationale}
+    \label{tab:decisions}
+    \begin{tabularx}{\textwidth}{L{4.2cm} L{3.0cm} X}
+        \toprule
+        \textbf{Architectural Decision} & \textbf{Scope} & \textbf{Design Rationale} \\
+        \midrule
+        Dedicated Rust microservice for real-time chat alongside PHP 8.3-FPM REST service & Application Services & Isolates long-lived WebSocket connections, presence heartbeats, and cross-connection message fanout in a low-memory async runtime without blocking stateless PHP-FPM workers. \\
+        Single-origin Nginx reverse proxy with path-prefix routing and origin HTTPS (:443) & Edge and Gateway & Eliminates cross-origin preflight overhead, permits first-party \texttt{HttpOnly} session cookies on both REST and WebSocket endpoints, and satisfies Cloudflare Full (Strict) TLS. \\
+        Hybrid HMAC-SHA256 cookie token paired with Redis JSON session store (7-day TTL) & Cross-Service Identity & Allows both PHP and Rust to validate token integrity in constant time using a shared secret while retaining immediate logout revocation and uniform JSON parsing across languages. \\
+        Redis Sorted Set for online presence (90-second rolling heartbeat window) & Real-Time Presence & Enables efficient timestamp-based expiry checks across concurrent services without requiring per-user key expirations or manual cleanup sweeps. \\
+        MongoDB 7 Replica Set with dedicated vote ledgers and multi-document ACID transactions & Data Integrity & Enforces one-vote-per-user uniqueness at the index level while WiredTiger snapshot isolation eliminates read-modify-write race conditions and lost score updates under concurrent voting. \\
+        Two-stage feed caching (20-second public base page + batched per-user vote hydration) & Feed Performance & Enables shared Redis feed caching across visitors while hydrating personalized vote and poll selections in $O(N)$ time. \\
+        OpenRouter AI summarization with top-5 comments, 24-hour cache, and extractive fallback & AI Pipeline & Balances discussion richness with low latency via 24-hour caching and guarantees uninterrupted UI rendering if the external LLM endpoint times out or fails. \\
+        External age-verification service (such as AgeVerif) without automated ML moderation & Content Safety & Enforces verifiable age gating on mature/NSFW content via specialized third-party attestation while keeping content moderation deterministic and moderator-driven. \\
+        Distinct real-time WebSocket chat rooms and asynchronous inbox direct messages & Messaging Model & Separates low-latency conversational rooms with live presence and typing indicators from subject-based asynchronous user correspondence. \\
+        Public, Restricted, and Private communities with membership role records as authority & Community Governance & Eliminates dual-source permission drift by tying visibility enforcement and moderator privileges strictly to canonical community membership records. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

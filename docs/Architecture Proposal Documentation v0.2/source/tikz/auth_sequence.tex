@@ -1,0 +1,58 @@
+\begin{tikzpicture}[
+    >=stealth,
+    actor/.style={
+        draw=slateborder,
+        fill=boxbg,
+        rounded corners=2pt,
+        minimum width=2.2cm,
+        minimum height=0.72cm,
+        align=center,
+        font=\footnotesize\bfseries,
+        text=inkblack
+    },
+    lifeline/.style={draw=lightgraytext, dashed, line width=0.6pt},
+    msg/.style={->, draw=inkblack, line width=0.75pt},
+    reply/.style={->, dashed, draw=neutralgray, line width=0.7pt},
+    selfmsg/.style={->, draw=pineaccent, line width=0.8pt},
+    lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, text=inkblack}
+]
+
+% Participants
+\node[actor] (C)  at (0, 0)    {Client\\Browser};
+\node[actor] (P)  at (3.2, 0)  {Core REST\\Service};
+\node[actor] (M)  at (6.4, 0)  {MongoDB 7\\(Users)};
+\node[actor] (R)  at (9.6, 0)  {Redis 7\\(Sessions)};
+\node[actor] (RS) at (12.8, 0) {Real-Time\\Chat Service};
+
+% Lifelines
+\foreach \x in {0, 3.2, 6.4, 9.6, 12.8} {
+    \draw[lifeline] (\x, -0.38) -- (\x, -10.1);
+}
+
+% Phase 1: Login via Core REST Service
+\node[anchor=west, font=\scriptsize\bfseries, text=pineaccentdark] at (-1.0, -0.85) {Phase 1: Credential Login and Session Cookie Issuance};
+
+\draw[msg] (0, -1.35) -- node[above, lbl] {POST /api/auth/login (Credentials)} (3.2, -1.35);
+\draw[msg] (3.2, -1.95) -- node[above, lbl] {Lookup user record} (6.4, -1.95);
+\draw[reply] (6.4, -2.50) -- node[above, lbl] {Argon2id digest} (3.2, -2.50);
+
+\draw[selfmsg] (3.2, -2.95) -- ++(0.65, 0) -- ++(0, -0.55) -- node[right, xshift=4pt, font=\scriptsize, align=left, fill=white, inner sep=2pt, text=inkblack] {Verify password;\\mint session ID + HMAC signature} (3.2, -3.50);
+
+\draw[msg] (3.2, -4.35) -- node[above, lbl] {Store JSON session (7-day TTL)} (9.6, -4.35);
+\draw[reply] (3.2, -4.95) -- node[above, lbl] {200 OK + HttpOnly, SameSite=Lax Session Cookie} (0, -4.95);
+
+% Separator
+\draw[draw=hairline, line width=0.7pt] (-1.0, -5.50) -- (13.9, -5.50);
+\node[anchor=west, font=\scriptsize\bfseries, text=pineaccentdark] at (-1.0, -5.85) {Phase 2: Cross-Service WebSocket Handshake};
+
+\draw[msg] (0, -6.40) -- node[above, lbl, pos=0.25] {WSS /ws/chat (Session Cookie)} (12.8, -6.40);
+
+\draw[selfmsg] (12.8, -6.85) -- ++(-0.65, 0) -- ++(0, -0.55) -- node[left, xshift=-4pt, font=\scriptsize, align=right, fill=white, inner sep=2pt, text=inkblack] {Constant-time HMAC check\\with shared secret} (12.8, -7.40);
+
+\draw[msg] (12.8, -8.25) -- node[above, lbl] {Verify active JSON session} (9.6, -8.25);
+\draw[reply] (9.6, -8.80) -- node[above, lbl] {Active user identity} (12.8, -8.80);
+
+\draw[msg] (12.8, -9.35) -- node[above, lbl] {Update presence sorted set (timestamp)} (9.6, -9.35);
+\draw[reply] (12.8, -9.90) -- node[above, lbl, pos=0.75] {101 Switching Protocols (Socket Established)} (0, -9.90);
+
+\end{tikzpicture}

@@ -1,0 +1,220 @@
+\section{Communication, Interfaces, and System Workflows}
+\label{sec:communication_workflows}
+
+\subsection{Uniform HTTP Contract and Endpoint Matrix}
+
+Every HTTP endpoint exposed by the Core REST Service and the Real-Time Chat Service returns a uniform JSON envelope: successful operations (\texttt{200 OK}, \texttt{201 Created}) wrap payloads inside a top-level \texttt{data} field, while client and server failures (\texttt{400}, \texttt{401}, \texttt{403}, \texttt{404}, \texttt{409}, \texttt{429}, \texttt{500}, \texttt{502}, \texttt{503}) return a descriptive \texttt{error} string. Table~\ref{tab:rest_endpoints} summarizes the REST surface across all platform domains.
+
+{\footnotesize
+\begin{longtable}{L{2.0cm} L{5.3cm} L{2.0cm} L{5.2cm}}
+    \caption{Platform REST API Interface Summary}
+    \label{tab:rest_endpoints} \\
+    \toprule
+    \textbf{Domain} & \textbf{Method and Route} & \textbf{Access} & \textbf{Primary Behavior and Output} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Domain} & \textbf{Method and Route} & \textbf{Access} & \textbf{Primary Behavior and Output} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    System & \texttt{GET /api/health} & Public & Reports PHP service, MongoDB, and Redis readiness. \\
+    Auth & \texttt{GET /api/auth/me} & Optional & Returns active authenticated user profile or null. \\
+    Auth & \texttt{POST /api/auth/login} & Public & Verifies credentials and sets signed session cookie. \\
+    Auth & \texttt{POST /api/auth/register} & Public & Creates account (\texttt{201}), hashes password, sets cookie. \\
+    Auth & \texttt{POST /api/auth/logout} & Required & Deletes Redis session record and clears session cookie. \\
+    Auth & \texttt{POST /api/auth/age-verify} & Required & Initiates or records external AgeVerif verification state. \\
+    Users & \texttt{GET /api/users} & Public & Lists user profiles with online status hydration. \\
+    Users & \texttt{GET /api/users/:user} & Public & Retrieves a single user profile by ID or username. \\
+    Users & \texttt{PATCH /api/users/me} & Required & Updates display bio, banner, and interactive avatar config. \\
+    Users & \texttt{POST /api/users/:username/\allowbreak follow} & Required & Toggles follow state and updates follower counts. \\
+    Communities & \texttt{GET /api/communities} & Public & Lists communities, optionally filtered by category. \\
+    Communities & \texttt{GET /api/communities/joined} & Optional & Returns community slugs joined by the active user. \\
+    Communities & \texttt{POST /api/communities} & Required & Creates a Public, Restricted, or Private community (\texttt{201}). \\
+    Communities & \texttt{GET /api/communities/:name} & Public/Scoped & Returns community details subject to privacy rules. \\
+    Communities & \texttt{PATCH /api/communities/:name} & Mod/Creator & Updates rules, flairs, guide text, and visibility settings. \\
+    Communities & \texttt{POST /api/communities/:name/\allowbreak join} & Required & Toggles membership and updates member count. \\
+    Posts & \texttt{GET /api/posts} & Optional & Returns ranked, paginated feed items with vote hydration. \\
+    Posts & \texttt{POST /api/posts} & Required & Publishes text, image, gallery, link, video, or poll (\texttt{201}). \\
+    Posts & \texttt{GET /api/posts/:postId} & Optional & Retrieves post details (enforcing age gate if NSFW). \\
+    Posts & \texttt{PATCH /api/posts/:postId} & Author & Edits post content and invalidates cached AI summary. \\
+    Posts & \texttt{DELETE /api/posts/:postId} & Author & Deletes an author-owned post. \\
+    Posts & \texttt{POST /api/posts/:postId/vote} & Required & Executes transactional upvote/downvote toggle. \\
+    Posts & \texttt{POST /api/posts/:postId/\allowbreak poll-vote} & Required & Records unique poll option selection. \\
+    Posts & \texttt{POST /api/posts/:postId/award} & Required & Grants an award and updates award counters. \\
+    Posts & \texttt{POST /api/posts/:postId/\allowbreak crosspost} & Required & Shares a post into another community (\texttt{201}). \\
+    Posts & \texttt{POST /api/posts/:postId/\allowbreak moderate} & Mod/Creator & Executes approve, remove, pin, or lock action. \\
+    Posts & \texttt{POST /api/posts/:postId/\allowbreak summary} & Public & Returns cached or OpenRouter-generated AI summary. \\
+    Comments & \texttt{GET /api/posts/:postId/\allowbreak comments} & Optional & Retrieves chronological comments for thread assembly. \\
+    Comments & \texttt{POST /api/posts/:postId/\allowbreak comments} & Required & Creates top-level or nested reply comment (\texttt{201}). \\
+    Comments & \texttt{PATCH /api/comments/:commentId} & Author & Edits comment body and marks edited state. \\
+    Comments & \texttt{DELETE /api/comments/:commentId} & Author & Deletes an author-owned comment. \\
+    Comments & \texttt{POST /api/comments/:commentId/\allowbreak vote} & Required & Executes transactional comment vote toggle. \\
+    Comments & \texttt{POST /api/comments/:commentId/\allowbreak award} & Required & Grants an award to a comment. \\
+    Comments & \texttt{POST /api/comments/:commentId/\allowbreak moderate} & Mod/Creator & Approves or removes a comment within the community. \\
+    Search & \texttt{GET /api/search} & Optional & Searches posts, communities, media, comments, and users. \\
+    Social & \texttt{POST /api/social/:list/:itemId} & Required & Toggles saved, hidden, or recent history items. \\
+    Workspace & \texttt{GET /api/workspace/:resource} & Optional & Lists custom feeds, drafts, notifications, DMs, or achievements. \\
+    Workspace & \texttt{PUT /api/workspace/:resource/\allowbreak :itemId?} & Required & Creates or updates custom feeds and drafts. \\
+    Workspace & \texttt{DELETE /api/workspace/\allowbreak :resource/:itemId} & Required & Deletes a user-owned custom feed or draft. \\
+    Workspace & \texttt{POST /api/workspace/\allowbreak notifications/read} & Required & Marks one or all notifications as read. \\
+    Workspace & \texttt{POST /api/workspace/messages} & Required & Sends an asynchronous private direct message (\texttt{201}). \\
+    Chat & \texttt{GET /api/workspace/chats/\allowbreak health} & Public & Reports Rust chat service readiness. \\
+    Chat & \texttt{GET /api/workspace/chats} & Optional & Lists user's direct and group chat threads with live presence. \\
+    Chat & \texttt{POST /api/workspace/chats/\allowbreak :chatId/messages} & Required & Persists a chat message and broadcasts via Redis Pub/Sub. \\
+\end{longtable}
+}
+
+\subsection{Cross-Service Authentication and Session Management}
+
+Both backend services validate identity through a shared hybrid cookie token combining stateless signature verification with stateful Redis revocation. Passwords are hashed using Argon2id (64\,MiB memory cost, 4 iterations, and 2 parallel threads). Upon login or registration, the Core REST Service mints a UUIDv4 session identifier, stores a JSON session record in Redis with a 7-day TTL, signs the base64url-encoded claims (session identifier, user identifier, username, and expiration timestamp) using HMAC-SHA256, and issues an \texttt{HttpOnly}, \texttt{SameSite=Lax}, \texttt{Secure} cookie.
+
+On subsequent REST calls and WebSocket upgrade handshakes, the receiving PHP or Rust service verifies the HMAC signature in constant time, checks expiration, and confirms that the JSON session record remains active in Redis. Logout deletes the Redis entry and clears the browser cookie, revoking access across both services immediately (Figure~\ref{fig:auth_sequence}).
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{\input{tikz/auth_sequence}}
+    \caption{Cross-service credential login, session cookie issuance, and WebSocket handshake verification.}
+    \label{fig:auth_sequence}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Transactional Vote Accounting and Concurrency Control}
+
+Post and comment voting guarantees two invariants under concurrent traffic: each user holds at most one active vote ($\{-1, +1\}$) per target item, and denormalized score and author-karma counters match the sum of active ledger entries at all times. Given an existing vote state $V_{\text{prev}} \in \{-1, 0, +1\}$ and an incoming request direction $V_{\text{req}} \in \{-1, +1\}$, the resulting state $V_{\text{next}}$ and score delta $\Delta$ satisfy:
+\[
+V_{\text{next}} =
+\begin{cases}
+0 & \text{if } V_{\text{prev}} = V_{\text{req}} \quad (\text{toggle off}) \\
+V_{\text{req}} & \text{if } V_{\text{prev}} \neq V_{\text{req}}
+\end{cases}
+\qquad
+\Delta = V_{\text{next}} - V_{\text{prev}} \in \{-2, -1, 0, +1, +2\}
+\]
+
+Figure~\ref{fig:vote_state_machine} and Table~\ref{tab:vote_matrix} define the six valid state transitions.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{0.82\textwidth}{!}{\input{tikz/vote_state_machine}}
+    \caption{Vote state transition model illustrating ledger mutations and net score deltas.}
+    \label{fig:vote_state_machine}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Vote State Transition Matrix and Transactional Ledger Actions}
+    \label{tab:vote_matrix}
+    \begin{tabular}{C{2.0cm} C{2.0cm} C{2.0cm} L{4.8cm} C{2.4cm}}
+        \toprule
+        $V_{\text{prev}}$ & $V_{\text{req}}$ & $V_{\text{next}}$ & \textbf{Vote Ledger Action} & \textbf{Score Delta ($\Delta$)} \\
+        \midrule
+        \texttt{0} (None) & \texttt{+1} & \texttt{+1} & Insert upvote ledger record & \texttt{+1} \\
+        \texttt{0} (None) & \texttt{-1} & \texttt{-1} & Insert downvote ledger record & \texttt{-1} \\
+        \texttt{+1} (Up) & \texttt{+1} & \texttt{0} & Delete existing ledger record & \texttt{-1} \\
+        \texttt{-1} (Down) & \texttt{-1} & \texttt{0} & Delete existing ledger record & \texttt{+1} \\
+        \texttt{+1} (Up) & \texttt{-1} & \texttt{-1} & Update direction to downvote & \texttt{-2} \\
+        \texttt{-1} (Down) & \texttt{+1} & \texttt{+1} & Update direction to upvote & \texttt{+2} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+All mutations execute inside a MongoDB multi-document ACID transaction under WiredTiger snapshot isolation. Across distinct users voting concurrently on the same post, each request modifies an independent ledger entry while WiredTiger serializes atomic score increments on the target post and author karma counters. Across concurrent requests from the same user (such as rapid double-clicks), competing transactions contend on the unique \texttt{(target ID, user ID)} index key; WiredTiger aborts the conflicting transaction with a transient write-conflict error, and the transaction wrapper automatically retries against the newly committed state.
+
+\FloatBarrier
+
+\subsection{Feed Ranking, Aggregation, and Two-Stage Hydration}
+
+Feed queries support filtering by community, author, or custom feed across five ranking modes (\texttt{best}, \texttt{hot}, \texttt{new}, \texttt{top}, \texttt{rising}) with server-side pagination. Defining composite engagement $S$ and bounded post age $T_{\text{hours}}$ as:
+\begin{gather*}
+S = \text{Score} + 0.35 \times \text{Comments} + 2.0 \times \text{Awards} \\
+T_{\text{hours}} = \max\!\left(1.0,\; \frac{\text{Age in Milliseconds}}{3{,}600{,}000}\right)
+\end{gather*}
+a MongoDB aggregation pipeline evaluates the sort metric $R$ and returns paginated slices in a single database round trip:
+\begin{align*}
+R_{\text{new}}    &= \text{Creation Timestamp} &
+R_{\text{top}}    &= S \\[4pt]
+R_{\text{rising}} &= \frac{S + 2}{(T_{\text{hours}} + 2)^{0.75}} &
+R_{\text{hot}}    &= \log_{10}\!\bigl(\max(1, |S|)\bigr) + \frac{\text{Creation Timestamp}}{45{,}000{,}000} \\[4pt]
+R_{\text{best}}   &= \frac{S + 3}{(T_{\text{hours}} + 2)^{1.15}} &&
+\end{align*}
+
+To share cached feed pages across all visitors while preserving personalized vote state, the feed engine separates caching from hydration (Figure~\ref{fig:feed_pipeline}). Stage~1 caches the unhydrated page in Redis for 20 seconds on public scopes (bypassed or scoped when private custom-feed or hidden-post filters apply). Stage~2 executes two batched ledger queries for the returned post IDs when an authenticated session is active and merges the user's vote and poll selections in $O(N)$ time.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{\input{tikz/feed_pipeline}}
+    \caption{Two-stage feed ranking, shared Redis base-page caching, and batched per-user hydration.}
+    \label{fig:feed_pipeline}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Generative AI Post Summarization Pipeline}
+
+The AI summarization workflow generates structured JSON summaries containing a one- to two-sentence TL;DR, two to four key takeaways, and a concise tone descriptor (Figure~\ref{fig:ai_summary_flow}). On request, the Core REST Service inspects the 24-hour Redis cache first and any summary persisted on the post document second. On a miss, it gathers the post title, community context, body text, and the top five comments by score, dispatching a structured JSON-schema prompt to the OpenRouter API. Validated summaries are persisted to MongoDB and cached in Redis for 24 hours; editing a post invalidates the cached entry. If the OpenRouter API times out or is unreachable, a deterministic extractive summarizer synthesizes the output from the post body and metadata so the user interface degrades gracefully without error.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{\input{tikz/ai_summary_flow}}
+    \caption{Cache-aside AI summarization workflow with OpenRouter inference, 24-hour caching, and extractive fallback.}
+    \label{fig:ai_summary_flow}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Mature Content Age-Verification Workflow}
+\label{sec:age_verification_workflow}
+
+Mature and NSFW posts or communities remain masked until an authenticated user completes age verification. When an unverified user requests restricted content, the client presents an age-verification prompt that hands off to an external verification provider such as AgeVerif (Figure~\ref{fig:age_verification_flow}). Upon receiving a verified attestation callback, the Core REST Service records the verification state on the user account and unlocks mature content across subsequent sessions.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{\input{tikz/age_verification_flow}}
+    \caption{External age-verification workflow gating access to mature and NSFW content.}
+    \label{fig:age_verification_flow}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Real-Time Chat and Asynchronous Messaging Workflows}
+
+Pine Forums preserves a deliberate boundary between synchronous real-time chat and asynchronous inbox direct messages:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Asynchronous Direct Messages:} Managed by the Core REST Service alongside activity notifications, supporting subject-line private messages for non-real-time correspondence.
+    \item \textbf{Real-Time Chat Rooms (1:1 and Group):} Managed by the Rust Chat Service over REST history endpoints and persistent \texttt{/ws/chat} WebSocket connections (Figure~\ref{fig:chat_pubsub_sequence}). On WebSocket upgrade, the service records the user's heartbeat timestamp in the Redis Sorted Set (90-second active threshold) and subscribes to the user's Pub/Sub channel. Outbound messages persist to MongoDB, update conversation previews and per-recipient unread counters, and publish to each participant's Redis channel for instant multi-connection delivery.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{\input{tikz/chat_pubsub_sequence}}
+    \caption{Real-time WebSocket chat lifecycle and Redis Pub/Sub cross-connection message fanout.}
+    \label{fig:chat_pubsub_sequence}
+\end{figure}
+
+Table~\ref{tab:ws_frames} specifies the bidirectional JSON frame types exchanged over \texttt{/ws/chat}.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{WebSocket Event Protocol on \texttt{/ws/chat}}
+    \label{tab:ws_frames}
+    \begin{tabularx}{\textwidth}{L{2.5cm} L{3.3cm} X}
+        \toprule
+        \textbf{Direction} & \textbf{Event Type} & \textbf{Payload Semantics} \\
+        \midrule
+        Client $\rightarrow$ Server & \texttt{chat.send} & Target conversation ID and message text body. \\
+        Client $\rightarrow$ Server & \texttt{chat.read} & Target conversation ID to clear unread counters. \\
+        Client $\rightarrow$ Server & \texttt{chat.typing} & Target conversation ID and active typing boolean. \\
+        Client $\rightarrow$ Server & \texttt{presence.ping} & Heartbeat refreshing the user's Redis Sorted Set timestamp. \\
+        \midrule
+        Server $\rightarrow$ Client & \texttt{chat.message} & Conversation ID and serialized message (ID, sender, text, timestamp, reactions). \\
+        Server $\rightarrow$ Client & \texttt{chat.read\_receipt} & Conversation ID and username that acknowledged read state. \\
+        Server $\rightarrow$ Client & \texttt{chat.typing} & Conversation ID, sender username, and typing boolean. \\
+        Server $\rightarrow$ Client & \texttt{presence.update} & Username and real-time online status boolean. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

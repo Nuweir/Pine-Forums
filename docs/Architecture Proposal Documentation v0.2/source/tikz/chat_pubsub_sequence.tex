@@ -1,0 +1,46 @@
+\begin{tikzpicture}[
+    >=stealth,
+    actor/.style={
+        draw=slateborder,
+        fill=boxbg,
+        rounded corners=2pt,
+        minimum width=2.25cm,
+        minimum height=0.72cm,
+        align=center,
+        font=\footnotesize\bfseries,
+        text=inkblack
+    },
+    lifeline/.style={draw=lightgraytext, dashed, line width=0.6pt},
+    msg/.style={->, draw=inkblack, line width=0.75pt},
+    reply/.style={->, dashed, draw=pineaccent, line width=0.8pt},
+    lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, text=inkblack}
+]
+
+\node[actor] (UA)   at (0, 0)    {User A\\Browser};
+\node[actor] (RS)   at (3.3, 0)  {Chat Service\\(:4000)};
+\node[actor] (MG)   at (6.6, 0)  {MongoDB 7\\(Chats)};
+\node[actor] (RD)   at (9.9, 0)  {Redis 7\\(Pub/Sub)};
+\node[actor] (UB)   at (13.2, 0) {User B\\Browser};
+
+\foreach \x in {0, 3.3, 6.6, 9.9, 13.2} {
+    \draw[lifeline] (\x, -0.38) -- (\x, -7.6);
+}
+
+\draw[msg] (0, -1.0) -- node[above, lbl] {WSS /ws/chat} (3.3, -1.0);
+\draw[msg] (3.3, -1.55) -- node[above, lbl, pos=0.75] {Update presence ZSET + subscribe User A channel} (9.9, -1.55);
+
+\draw[msg] (13.2, -2.2) -- node[above, lbl, pos=0.2] {WSS /ws/chat} (3.3, -2.2);
+\draw[msg] (3.3, -2.75) -- node[above, lbl, pos=0.75] {Update presence ZSET + subscribe User B channel} (9.9, -2.75);
+
+\draw[draw=hairline, line width=0.7pt] (-1.0, -3.25) -- (14.2, -3.25);
+
+\draw[msg] (0, -3.85) -- node[above, lbl] {Send chat frame (conversation, message text)} (3.3, -3.85);
+\draw[msg] (3.3, -4.45) -- node[above, lbl] {Persist message \& update conversation preview/unread count} (6.6, -4.45);
+\draw[msg] (3.3, -5.15) -- node[above, lbl, pos=0.75] {Publish message event to User A channel} (9.9, -5.15);
+\draw[msg] (3.3, -5.75) -- node[above, lbl, pos=0.75] {Publish message event to User B channel} (9.9, -5.75);
+
+\draw[reply] (9.9, -6.35) -- node[above, lbl] {Pub/Sub fanout} (3.3, -6.35);
+\draw[reply] (3.3, -6.95) -- node[above, lbl] {Deliver message frame} (0, -6.95);
+\draw[reply] (3.3, -7.25) -- node[above, lbl, pos=0.82] {Deliver message frame} (13.2, -7.25);
+
+\end{tikzpicture}

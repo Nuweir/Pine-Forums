@@ -1,0 +1,42 @@
+\section{Deployment and Infrastructure}
+\label{sec:deployment}
+
+\subsection{Containerized Service Topology}
+
+The platform runs as a deterministic containerized stack hosted on a Linux container node behind Cloudflare Edge. Internal service-to-service communication stays within an isolated container network, exposing only the Nginx reverse proxy origin endpoint to Cloudflare. Figure~\ref{fig:deployment_topology} depicts the production and containerized network topology.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../diagrams/exported/deployment_topology.pdf}
+    \caption{Containerized deployment topology, persistent storage volumes, and edge-to-origin TLS path.}
+    \label{fig:deployment_topology}
+\end{figure}
+
+\FloatBarrier
+
+Table~\ref{tab:docker_services} summarizes the runtime containers, internal ports, startup dependencies, and persistence configuration.
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Containerized Service Topology and Persistence Mapping}
+    \label{tab:docker_services}
+    \begin{tabularx}{\textwidth}{L{2.8cm} L{3.1cm} L{2.1cm} L{2.8cm} X}
+        \toprule
+        \textbf{Container Role} & \textbf{Runtime Base} & \textbf{Network Port} & \textbf{Startup Dependency} & \textbf{Storage and Operational Configuration} \\
+        \midrule
+        Reverse Proxy Gateway & Nginx 1.27 (Alpine) & \texttt{443} (Origin HTTPS) & Core REST, Real-Time Chat & Mounts origin TLS certificate, routing rules, and compiled static SPA bundle. \\
+        Core REST Service & PHP 8.3-FPM (Bookworm) & \texttt{9000} (FastCGI, internal) & Replica Set Init, Redis Healthy & Runs MongoDB and \mbox{Redis} extensions; executes outbound HTTPS calls to OpenRouter and AgeVerif. \\
+        Real-Time Chat Service & Compiled Rust Binary (Debian Slim) & \texttt{4000} (HTTP/WS, internal) & Replica Set Init, Redis Healthy & Lightweight release binary managing persistent WebSockets, chat REST endpoints, and Redis Pub/Sub. \\
+        Document Store & MongoDB 7 & \texttt{27017} (internal) & None & Runs in replica-set mode backed by a persistent volume and daily automated snapshots (or managed Atlas cluster). \\
+        Replica Set Bootstrap & MongoDB 7 (One-Shot) & None & MongoDB Healthy & Initializes the primary replica set election prior to application startup. \\
+        In-Memory Store & Redis 7 (Alpine) & \texttt{6379} (internal) & None & Runs with append-only file (AOF) persistence enabled on a dedicated persistent volume. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Production Edge and Cluster Operations}
+
+In production, DNS resolution and DDoS/TLS edge termination sit behind Cloudflare configured in Full (Strict) SSL/TLS mode with WebSockets enabled. Origin traffic connects over HTTPS to port 443 on the Nginx gateway, which presents a valid origin certificate. The document tier supports either a self-hosted MongoDB 7 Replica Set volume backed by daily automated snapshots or a managed MongoDB Replica Set cluster connected via SRV connection strings.
+
+\FloatBarrier

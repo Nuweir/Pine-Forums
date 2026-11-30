@@ -1,0 +1,53 @@
+\begin{tikzpicture}[
+    >=stealth,
+    block/.style={
+        draw=slateborder,
+        fill=boxbg,
+        rounded corners=2pt,
+        minimum width=3.0cm,
+        minimum height=1.05cm,
+        align=center,
+        font=\scriptsize,
+        text=inkblack
+    },
+    decision/.style={
+        diamond,
+        aspect=2.1,
+        draw=pineaccent,
+        fill=white,
+        line width=0.9pt,
+        inner sep=2pt,
+        align=center,
+        font=\scriptsize\bfseries,
+        text=inkblack
+    },
+    store/.style={
+        draw=pineaccent,
+        fill=accenttint,
+        rounded corners=2pt,
+        minimum width=3.0cm,
+        minimum height=1.0cm,
+        align=center,
+        font=\scriptsize,
+        text=inkblack
+    },
+    arrow/.style={->, draw=inkblack, line width=0.75pt},
+    lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, text=inkblack}
+]
+
+\node[block]    (req)   at (0, 0)     {\textbf{GET /api/posts}\\{\tiny Community, author, custom feed,}\\{\tiny sort mode, page, limit}};
+\node[decision] (cache) at (4.1, 0)   {Redis Base Page\\Cache Hit?};
+\node[store]    (agg)   at (4.1, -2.8) {\textbf{MongoDB Aggregation}\\{\tiny Rank score, sort, facet paginate}\\Store 20s TTL in Redis};
+\node[decision] (auth)  at (9.0, 0)   {Authenticated\\Session?};
+\node[store]    (hyd)   at (9.0, -2.8) {\textbf{Batched User Hydration}\\{\tiny Query post \& poll vote ledgers}\\Merge user vote state in $O(N)$};
+\node[block]    (resp)  at (13.3, 0)  {\textbf{JSON Response}\\{\tiny Paginated post items}\\{\tiny and pagination metadata}};
+
+\draw[arrow] (req) -- (cache);
+\draw[arrow] (cache) -- node[above, lbl] {Hit} (auth);
+\draw[arrow] (cache) -- node[right, lbl] {Miss} (agg);
+\draw[arrow] (agg.east) -- (6.5, -2.8) |- node[left, pos=0.25, lbl] {Base page} (auth.south);
+\draw[arrow] (auth) -- node[above, lbl] {No} (resp);
+\draw[arrow] (auth) -- node[right, lbl] {Yes} (hyd);
+\draw[arrow] (hyd.east) -- (11.5, -2.8) |- node[right, pos=0.25, lbl] {Hydrated page} (resp.south);
+
+\end{tikzpicture}

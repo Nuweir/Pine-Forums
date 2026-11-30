@@ -1,0 +1,25 @@
+\section{System Overview and Architectural Scope}
+\label{sec:overview}
+
+Pine Forums is a community discussion and real-time messaging platform designed as a polyglot, single-origin web system. Its architecture separates static client delivery, core discussion REST APIs, persistent real-time WebSocket chat, durable document storage, and ephemeral in-memory coordination behind a unified reverse proxy.
+
+\subsection{Platform Capabilities and User Roles}
+
+The platform serves three functional tiers of access:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Unauthenticated Visitors:} Read public community feeds, search public posts, communities, comments, and member profiles, and inspect generated post summaries.
+    \item \textbf{Authenticated Members:} Register and manage accounts, customize interactive character avatars, create and join communities, publish multi-format posts (text, image, gallery, external link, video, and polls), participate in nested comment threads, vote, cast poll selections, award and crosspost content, curate custom feeds, save drafts, exchange asynchronous direct messages, track achievements, and converse in real-time 1:1 and group chat rooms. Members accessing mature or NSFW content complete an external age-verification check before restricted threads unlock.
+    \item \textbf{Community Creators and Moderators:} Configure community metadata, visibility modes (Public, Restricted, or Private), posting flairs, and rules, and moderate submissions through approval, removal, pinning, and thread-locking actions.
+\end{itemize}
+
+\subsection{Architectural Tiers}
+
+Six runtime layers coordinate platform responsibilities:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Client Web Application:} A React 19 and TypeScript single-page application (SPA) built with Tailwind CSS, communicating with backend services exclusively over same-origin HTTPS and WSS endpoints.
+    \item \textbf{Edge and Reverse Proxy Gateway:} Cloudflare DNS and Full (Strict) TLS termination fronting an origin-authenticated Nginx gateway that routes traffic by path prefix.
+    \item \textbf{Core REST Service:} A PHP 8.3-FPM service managing authentication, user profiles, community governance, posts, nested comments, feed ranking, transactional voting, moderation, search, workspace resources, AI post summarization, and age-verification coordination.
+    \item \textbf{Real-Time Chat Service:} A Rust microservice built on Tokio and Axum handling chat conversation history endpoints, persistent multiplexed WebSocket connections, live presence heartbeats, typing indicators, and cross-connection message fanout.
+    \item \textbf{Document Persistence Store:} A MongoDB 7 Replica Set storing canonical domain entities, embedded summaries, and unique vote ledgers under WiredTiger snapshot isolation.
+    \item \textbf{In-Memory Coordination Store:} A Redis 7 instance managing revocable JSON session records, short-lived feed caches, 24-hour AI summary caches, sliding-window rate limits, sorted-set online presence, and WebSocket Pub/Sub fanout channels.
+\end{enumerate}

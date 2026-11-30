@@ -1,0 +1,34 @@
+\section{Subsystem and Component Architecture}
+\label{sec:components}
+
+\subsection{Edge and Reverse Proxy Gateway}
+
+The edge tier pairs Cloudflare DNS and Full (Strict) TLS with an Nginx reverse proxy listening on HTTPS port 443 using a valid origin certificate. Nginx serves immutable compiled SPA assets directly from disk and routes dynamic traffic using longest-prefix precedence so that chat endpoints under the workspace prefix resolve to the Rust service before general API traffic reaches PHP-FPM. For WebSocket upgrades, Nginx preserves HTTP/1.1 upgrade headers, forwards client IP metadata, and raises socket read and send timeouts to one hour to maintain idle connections without premature drops.
+
+\subsection{Core REST Service (PHP 8.3-FPM)}
+
+The Core REST Service handles synchronous platform workflows over FastCGI. Incoming requests pass through a central front boundary that enforces uniform JSON serialization, authenticates signed session cookies against Redis, applies sliding-window rate limits, and dispatches requests to domain handlers:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Identity and Access Handler:} Credential registration, Argon2id password hashing, login session minting, immediate logout revocation, and age-verification status callbacks with an external provider such as AgeVerif.
+    \item \textbf{User and Social Handler:} Profile retrieval and editing, interactive avatar configuration persistence, user follow toggles, saved/hidden lists, and browsing history updates.
+    \item \textbf{Community and Moderation Handler:} Creation and configuration of Public, Restricted, and Private communities, membership join/leave workflows, notification preferences, and moderator actions restricted by canonical membership role records.
+    \item \textbf{Content and Voting Engine:} Multi-format post CRUD, nested comment threading, crossposting, awards, poll voting, and transactional vote accounting backed by MongoDB snapshot isolation.
+    \item \textbf{Feed Ranking and Search Engine:} Aggregation-based ranking across five sort modes, two-stage Redis feed caching with batched per-user vote hydration, and full-text search across posts, communities, comments, and users.
+    \item \textbf{AI Summarization Pipeline:} Cache-aside orchestration backed by OpenRouter, incorporating post content and the top five comments by score, with a deterministic extractive fallback when external inference is unavailable.
+    \item \textbf{Workspace Resource Handler:} CRUD management for custom feeds and drafts, activity notification inbox state, asynchronous direct messages, and user achievements.
+\end{itemize}
+
+\subsection{Real-Time Chat Service (Rust / Axum / Tokio)}
+
+The Real-Time Chat Service isolates high-concurrency WebSocket connections and chat persistence inside a dedicated, memory-efficient Rust binary built on Tokio's asynchronous runtime and Axum's HTTP/WebSocket router. It shares the same HMAC signing secret and Redis session store as the Core REST Service, enabling unified single-origin authentication across both subsystems.
+
+Its internal modules divide into three responsibilities:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Session Verification Layer:} Extracts the session cookie from HTTP and WebSocket upgrade headers, validates the HMAC-SHA256 signature and expiration timestamp in constant time, and confirms active session state in Redis.
+    \item \textbf{Chat History REST Handlers:} Serves the participant's ordered conversation inbox enriched with live online status from Redis, and handles REST message submission with atomic conversation metadata updates.
+    \item \textbf{WebSocket Connection Hub:} Registers connected sockets in the Redis online-presence sorted set, subscribes to per-user Redis Pub/Sub channels, processes inbound chat, read-receipt, typing, and heartbeat frames, and fans out real-time events across all active client connections.
+\end{enumerate}
+
+\subsection{Client Web Application}
+
+The browser client is a responsive React 19 and TypeScript SPA styled with Tailwind CSS under the warm Amber Espresso light and dark visual themes. Client-side navigation coordinates feed views, community hubs, moderation queues, thread pages, profile showcases, search, and post composers inside a persistent multi-column shell. Global drawers and modals handle real-time chat, interactive avatar styling, content creation, and age-verification prompts without interrupting navigation state.

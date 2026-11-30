@@ -1,0 +1,53 @@
+\begin{tikzpicture}[
+    >=stealth,
+    block/.style={
+        draw=slateborder,
+        fill=boxbg,
+        rounded corners=2pt,
+        minimum width=2.6cm,
+        minimum height=0.95cm,
+        align=center,
+        font=\scriptsize,
+        text=inkblack
+    },
+    decision/.style={
+        diamond,
+        aspect=2.0,
+        draw=pineaccent,
+        fill=white,
+        line width=0.9pt,
+        inner sep=1.5pt,
+        align=center,
+        font=\scriptsize\bfseries,
+        text=inkblack
+    },
+    ext/.style={
+        draw=neutralgray,
+        dashed,
+        fill=white,
+        rounded corners=2pt,
+        minimum width=2.8cm,
+        minimum height=0.95cm,
+        align=center,
+        font=\scriptsize,
+        text=inkblack
+    },
+    arrow/.style={->, draw=inkblack, line width=0.75pt},
+    lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, text=inkblack}
+]
+
+\node[block]    (req)   at (0, 0)     {\textbf{Mature / NSFW Request}\\{\tiny Restricted thread or community}};
+\node[decision] (auth)  at (3.9, 0)   {Authenticated \&\\Age Verified?};
+\node[block, draw=pineaccent, fill=accenttint] (allow) at (8.2, 1.35) {\textbf{Unlock Content}\\{\tiny Render full post/media}};
+\node[ext]      (extav) at (8.2, -1.35){\textbf{Age Verification Service}\\{\tiny External check (e.g., AgeVerif)}};
+\node[decision] (pass)  at (12.4, -1.35){Verification\\Passed?};
+\node[block]    (deny)  at (12.4, 1.35) {\textbf{Keep Content Masked}\\{\tiny Enforce access restriction}};
+
+\draw[arrow] (req) -- (auth);
+\draw[arrow] (auth.north) |- node[above, pos=0.7, lbl] {Yes} (allow.west);
+\draw[arrow] (auth.south) |- node[below, pos=0.7, lbl] {No} (extav.west);
+\draw[arrow] (extav) -- (pass);
+\draw[arrow] (pass.east) -- (14.2, -1.35) -- (14.2, 2.45) -- (8.2, 2.45) -- node[right, pos=0.45, lbl] {Verified (persist status)} (allow.north);
+\draw[arrow] (pass.north) -- node[right, lbl] {Failed / Cancelled} (deny.south);
+
+\end{tikzpicture}

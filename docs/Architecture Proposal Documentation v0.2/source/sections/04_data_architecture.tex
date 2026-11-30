@@ -1,0 +1,92 @@
+\section{Data Architecture and Persistence}
+\label{sec:data_architecture}
+
+The data tier separates durable canonical state in a MongoDB 7 Replica Set from volatile, high-throughput coordination state in Redis 7. Configuring MongoDB as a replica set enables WiredTiger multi-document ACID transactions, which guarantee strict accounting invariants during concurrent voting.
+
+\subsection{Logical Domain Entities and Relationships}
+
+Fourteen logical collections organize platform data across five functional groups:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Identity and Social Graph:} \textit{User} records hold normalized unique usernames, display metadata, Argon2id password digests, aggregate post and comment karma totals, interactive avatar styling parameters, age-verification status, followed-user references, saved/hidden item lists, and unlocked achievements.
+    \item \textbf{Communities and Governance:} \textit{Community} records store unique community slugs, category classifications, visibility modes (Public, Restricted, or Private), posting flairs, rule sets, welcome guides, bookmarks, and aggregate member counts. \textit{Community Membership} records bind users to communities and serve as the canonical authority for roles (member, moderator, creator), favorite/mute flags, and notification levels.
+    \item \textbf{Content, Threading, and Vote Ledgers:} \textit{Post} records support text, image, gallery, link, video, and poll payloads alongside flair, crosspost lineage, moderation flags, denormalized score/comment/award counters, and cached AI summaries. \textit{Comment} records link to their parent post and optionally to a parent comment to represent arbitrary nesting depth. Three dedicated ledger entities (\textit{Post Vote Ledger}, \textit{Poll Vote Ledger}, and \textit{Comment Vote Ledger}) enforce one active choice per user per target item.
+    \item \textbf{Real-Time Chat:} \textit{Chat Conversation} records maintain participant lists, group-channel indicators, last-message previews, and per-participant unread counters; \textit{Chat Message} records store ordered messages, sender references, reactions, and timestamps.
+    \item \textbf{User Workspace and Inbox:} \textit{Custom Feed}, \textit{Draft}, \textit{Notification}, and \textit{Direct Message} entities support curated multi-community feeds, saved post/comment drafts, activity alerts, and asynchronous private messaging.
+\end{itemize}
+
+Figure~\ref{fig:data_model_er} presents the complete 14-entity relationship model.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../diagrams/exported/data_model_er.pdf}
+    \caption{Logical entity-relationship model across core forum, voting, real-time chat, and workspace collections.}
+    \label{fig:data_model_er}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Indexing Strategy}
+
+Twenty-four database indexes support primary lookups, uniqueness constraints, feed sorting, and full-text search (Table~\ref{tab:mongo_indexes}).
+
+\begin{longtable}{L{3.1cm} L{5.3cm} L{2.4cm} L{4.2cm}}
+    \caption{MongoDB Collection Index Architecture}
+    \label{tab:mongo_indexes} \\
+    \toprule
+    \textbf{Entity} & \textbf{Indexed Attributes} & \textbf{Constraint} & \textbf{Operational Purpose} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Entity} & \textbf{Indexed Attributes} & \textbf{Constraint} & \textbf{Operational Purpose} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    User & Normalized username & Unique & Case-insensitive login and identity uniqueness \\
+    User & Username, display name, bio & Text index & Full-text user search \\
+    Community & Normalized slug & Unique & Case-insensitive community routing \\
+    Community & Category, member count (desc) & Standard & Popularity-ordered category directory \\
+    Community & Name, description & Text index & Full-text community search \\
+    Community Membership & Community slug, user ID & Unique & Membership lookup and duplicate join prevention \\
+    Community Membership & User ID, join time (desc) & Standard & Fast retrieval of joined communities \\
+    Post & Community, mod removal, pinned, time & Standard & Community chronological feed with pinned priority \\
+    Post & Community, mod removal, score, time & Standard & Community top-ranked feed queries \\
+    Post & Author username, time (desc) & Standard & User profile submission history \\
+    Post & Title, body & Text index & Full-text post search \\
+    Post Vote Ledger & Post ID, user ID & Unique & Enforces at most one vote per user per post \\
+    Poll Vote Ledger & Post ID, user ID & Unique & Enforces at most one poll choice per user per post \\
+    Comment & Post ID, creation time (asc) & Standard & Chronological loading of comment trees \\
+    Comment & Body & Text index & Full-text comment search \\
+    Comment Vote Ledger & Comment ID, user ID & Unique & Enforces at most one vote per user per comment \\
+    Chat Conversation & Participants, last message time & Standard & Ordered conversation inbox per participant \\
+    Chat Message & Conversation ID, creation time & Standard & Chronological message history per room \\
+    Custom Feed & Slug & Unique & Unique custom feed URL resolution \\
+    Custom Feed & Creator username & Standard & Creator custom feed listing \\
+    Draft & User ID, updated time (desc) & Standard & Ordered user draft workspace \\
+    Notification & User ID, creation time (desc) & Standard & Chronological notification inbox \\
+    Direct Message & Recipient username, time (desc) & Standard & Recipient direct message inbox \\
+    Direct Message & Sender username, time (desc) & Standard & Sent direct message history \\
+\end{longtable}
+
+\subsection{In-Memory Redis Keyspace}
+
+Redis 7 operates with append-only file (AOF) persistence enabled and maintains six distinct logical namespaces (Table~\ref{tab:redis_keyspace}). Storing authenticated sessions as serialized JSON strings ensures uniform cross-service decoding between PHP and Rust, while a continuous Sorted Set tracks active chat users within a rolling 90-second heartbeat window.
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Redis 7 Logical Keyspace Architecture}
+    \label{tab:redis_keyspace}
+    \begin{tabularx}{\textwidth}{L{3.6cm} L{2.6cm} L{2.1cm} X}
+        \toprule
+        \textbf{Namespace} & \textbf{Redis Structure} & \textbf{Retention / TTL} & \textbf{Architectural Purpose} \\
+        \midrule
+        Session Store & Serialized JSON String & 7 days & Holds active session identity (user ID, username, issuance time); deleted immediately on logout for cross-service revocation. \\
+        Online Presence & Sorted Set (ZSET) & Continuous & Maps username to last heartbeat epoch timestamp; members active within the past 90 seconds report as online. \\
+        Feed Base Pages & Serialized JSON String & 20 seconds & Caches unhydrated public feed pages keyed by scope, sort mode, page, and limit prior to per-user vote hydration. \\
+        AI Post Summaries & Serialized JSON String & 24 hours & Caches structured TL;DR, key points, and tone summaries per post; invalidated when a post is edited. \\
+        Rate-Limit Windows & Counter String & 60 seconds & Tracks per-endpoint request counts keyed by client IP or authenticated user for sliding-window throttling. \\
+        Chat Event Fanout & Pub/Sub Channel & Ephemeral & Delivers real-time message, typing, read-receipt, and presence events to every WebSocket connection held by a user. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

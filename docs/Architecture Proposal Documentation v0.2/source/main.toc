@@ -1,0 +1,38 @@
+\contentsline {section}{\numberline {1}System Overview and Architectural Scope}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Platform Capabilities and User Roles}{1}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Architectural Tiers}{1}{subsection.1.2}%
+\contentsline {section}{\numberline {2}System Context and High-Level Topology}{1}{section.2}%
+\contentsline {subsection}{\numberline {2.1}System Boundary and External Integrations}{1}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Single-Origin Gateway Routing}{2}{subsection.2.2}%
+\contentsline {section}{\numberline {3}Subsystem and Component Architecture}{2}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Edge and Reverse Proxy Gateway}{2}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Core REST Service (PHP 8.3-FPM)}{3}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Real-Time Chat Service (Rust / Axum / Tokio)}{4}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Client Web Application}{4}{subsection.3.4}%
+\contentsline {section}{\numberline {4}Data Architecture and Persistence}{4}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Logical Domain Entities and Relationships}{4}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Indexing Strategy}{5}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}In-Memory Redis Keyspace}{6}{subsection.4.3}%
+\contentsline {section}{\numberline {5}Communication, Interfaces, and System Workflows}{6}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Uniform HTTP Contract and Endpoint Matrix}{6}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Cross-Service Authentication and Session Management}{8}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Transactional Vote Accounting and Concurrency Control}{9}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Feed Ranking, Aggregation, and Two-Stage Hydration}{11}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}Generative AI Post Summarization Pipeline}{11}{subsection.5.5}%
+\contentsline {subsection}{\numberline {5.6}Mature Content Age-Verification Workflow}{12}{subsection.5.6}%
+\contentsline {subsection}{\numberline {5.7}Real-Time Chat and Asynchronous Messaging Workflows}{12}{subsection.5.7}%
+\contentsline {section}{\numberline {6}User Interface Architecture}{14}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Application Shell, Responsive Layout, and Visual Identity}{14}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Core Feeds and Responsive Views}{14}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Discussion Threads, AI Summaries, and Content Creation}{16}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Communities and Moderation}{17}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}Real-Time Chat, Avatar Studio, and Discovery}{18}{subsection.6.5}%
+\contentsline {subsection}{\numberline {6.6}Visual Showcase Inventory}{20}{subsection.6.6}%
+\contentsline {section}{\numberline {7}Security and Reliability Architecture}{20}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Authentication, Transport, and Session Security}{20}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Authorization, Content Governance, and Age Gating}{21}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Reliability and Concurrency Guarantees}{21}{subsection.7.3}%
+\contentsline {section}{\numberline {8}Deployment and Infrastructure}{21}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Containerized Service Topology}{21}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Production Edge and Cluster Operations}{22}{subsection.8.2}%
+\contentsline {section}{\numberline {9}Architectural Decisions and Rationale}{24}{section.9}%

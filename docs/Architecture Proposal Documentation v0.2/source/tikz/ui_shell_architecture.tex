@@ -1,0 +1,82 @@
+\begin{tikzpicture}[
+    >=stealth,
+    shell/.style={
+        draw=slateborder,
+        fill=boxbg,
+        rounded corners=3pt,
+        line width=0.8pt
+    },
+    panel/.style={
+        draw=hairline,
+        fill=white,
+        rounded corners=2pt,
+        align=center,
+        font=\scriptsize,
+        text=inkblack
+    },
+    accentpanel/.style={
+        draw=pineaccent,
+        fill=accenttint,
+        rounded corners=2pt,
+        align=center,
+        font=\scriptsize,
+        text=inkblack
+    },
+    overlay/.style={
+        draw=pineaccent,
+        dashed,
+        fill=white,
+        rounded corners=2pt,
+        align=center,
+        font=\scriptsize,
+        text=inkblack
+    },
+    lbl/.style={font=\scriptsize\bfseries, text=pineaccentdark}
+]
+
+% Outer Desktop Frame
+\draw[shell] (0, 0) rectangle (14.2, 6.8);
+\node[anchor=north west, font=\footnotesize\bfseries, text=inkblack] at (0.25, 6.65) {Persistent Application Shell (Light \& Dark Themes)};
+
+% Top Nav
+\node[accentpanel, minimum width=13.6cm, text width=13.2cm, minimum height=0.82cm] (topnav) at (7.1, 5.8)
+    {\textbf{Top Navigation Bar}: Brand Mark, Scoped Search Input, Create Post Action, Chat Trigger, Notifications, Theme Toggle, Profile Menu};
+
+% Left Sidebar
+\node[panel, minimum width=2.85cm, minimum height=4.1cm, text width=2.55cm] (left) at (1.7, 3.1)
+    {\textbf{Left Navigation Sidebar}\\[5pt]
+     Primary Feeds\\(Home, Popular, News, Explore, All)\\[4pt]
+     Custom Feeds\\
+     Joined Communities\\
+     Recent History\\
+     Platform Resources};
+
+% Center Viewport
+\node[panel, minimum width=7.2cm, minimum height=4.1cm, text width=6.8cm, draw=pineaccent, line width=0.8pt] (center) at (7.0, 3.1)
+    {\textbf{Primary Route Viewport}\\[6pt]
+     Feed Streams \textbar{} Community Views \textbar{} Moderation Queue\\
+     Post Detail, Nested Comment Tree \& AI Summary Panel\\
+     Multi-Format Composer \& Drafts Workspace\\
+     User Profile, Achievements, Search \& Inbox\\
+     Settings \& Community Management};
+
+% Right Sidebar
+\node[panel, minimum width=3.05cm, minimum height=4.1cm, text width=2.75cm] (right) at (12.42, 3.1)
+    {\textbf{Contextual Right Rail}\\[5pt]
+     Community Rules, Flairs \& Bookmarks\\
+     Or Recent Post History\\[4pt]
+     Trending / Active Metadata};
+
+% Bottom Mobile Nav note
+\node[panel, minimum width=13.7cm, minimum height=0.65cm, fill=accenttint] (mobile) at (7.1, 0.55)
+    {\textbf{Mobile Adaptation}: Collapsible Navigation Drawer + Persistent Mobile Bottom Navigation Bar};
+
+% Global Overlays outside shell
+\node[lbl, anchor=west] at (0.0, -0.48) {Global Modal \& Drawer Overlays (Mounted Across All Routes):};
+\node[overlay, minimum width=2.55cm, text width=2.35cm, minimum height=1.02cm] (ov1) at (1.30, -1.42) {\textbf{Chat Drawer}\\{\tiny 1:1 / Group\\Live Presence}};
+\node[overlay, minimum width=2.55cm, text width=2.35cm, minimum height=1.02cm] (ov2) at (4.20, -1.42) {\textbf{Avatar Studio}\\{\tiny Interactive\\Customizer}};
+\node[overlay, minimum width=2.55cm, text width=2.35cm, minimum height=1.02cm] (ov3) at (7.10, -1.42) {\textbf{Creation Modals}\\{\tiny Post, Community,\\Custom Feed}};
+\node[overlay, minimum width=2.55cm, text width=2.35cm, minimum height=1.02cm] (ov4) at (10.00, -1.42) {\textbf{Action Dialogs}\\{\tiny Award, Report,\\Crosspost}};
+\node[overlay, minimum width=2.55cm, text width=2.35cm, minimum height=1.02cm] (ov5) at (12.90, -1.42) {\textbf{Auth \& Age Gate}\\{\tiny Login / \mbox{AgeVerif}\\Verification}};
+
+\end{tikzpicture}

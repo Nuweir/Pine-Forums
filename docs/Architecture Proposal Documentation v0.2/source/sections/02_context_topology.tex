@@ -1,0 +1,46 @@
+\section{System Context and High-Level Topology}
+\label{sec:context_topology}
+
+\subsection{System Boundary and External Integrations}
+
+Pine Forums operates behind a single-origin domain boundary exposed to client browsers through Cloudflare. Inside the application host, the Nginx reverse proxy terminates origin HTTPS and routes traffic over an internal private network to the PHP Core REST Service and the Rust Real-Time Chat Service. Database and in-memory stores are isolated inside the private network and accept connections only from the two application services.
+
+Three external dependencies interact with the system boundary:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Client Web Browsers:} Render the compiled SPA and maintain HTTPS API sessions alongside persistent WSS WebSocket streams for live chat.
+    \item \textbf{OpenRouter LLM API:} Receives outbound HTTPS summarization requests from the Core REST Service containing post content and top community discussion context.
+    \item \textbf{External Age Verification Service (such as AgeVerif):} Performs third-party age verification when an authenticated member requests access to mature or NSFW content, returning a verified status that the Core REST Service records on the user profile.
+\end{itemize}
+
+Figure~\ref{fig:system_architecture} illustrates the complete system topology, internal service modules, data-store links, and external integration boundaries.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../diagrams/exported/system_architecture.pdf}
+    \caption{Pine Forums high-level system architecture and request routing topology.}
+    \label{fig:system_architecture}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Single-Origin Gateway Routing}
+
+Routing static assets, REST APIs, and WebSocket upgrades through one origin removes cross-origin preflight overhead and allows the browser to transmit first-party \texttt{HttpOnly} session cookies directly across both HTTP and WebSocket connections. Table~\ref{tab:gateway_routing} defines the gateway prefix-routing contract.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Nginx Single-Origin Reverse Proxy Routing Rules}
+    \label{tab:gateway_routing}
+    \begin{tabularx}{\textwidth}{L{3.8cm} L{2.6cm} L{3.0cm} X}
+        \toprule
+        \textbf{Path Pattern} & \textbf{Protocol / Mode} & \textbf{Upstream Target} & \textbf{Routing Responsibility} \\
+        \midrule
+        \texttt{/ws/chat} & \texttt{WSS} (HTTP/1.1 Upgrade) & Real-Time Chat Service (\texttt{:4000}) & Persistent bidirectional chat frames, typing indicators, read receipts, and presence heartbeats with extended 3600-second read/send timeouts. \\
+        \texttt{/api/workspace/chats*} & \texttt{HTTPS} (HTTP/1.1 Proxy) & Real-Time Chat Service (\texttt{:4000}) & Chat conversation inbox listing, conversation creation, and REST message submission. \\
+        \texttt{/api/docs*} & \texttt{HTTPS} (FastCGI) & Core REST Service (\texttt{:9000}) & OpenAPI 3.1 interactive API documentation and schema specification. \\
+        \texttt{/api/*} & \texttt{HTTPS} (FastCGI) & Core REST Service (\texttt{:9000}) & Core forum API covering identity, communities, posts, comments, voting, search, moderation, AI summaries, age verification, and workspace resources. \\
+        \texttt{/*} & \texttt{HTTPS} (Static Assets) & Static Web Bundle & Compiled SPA assets with fallback to the application entry document for client-side routing. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

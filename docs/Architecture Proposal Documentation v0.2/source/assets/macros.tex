@@ -1,0 +1,84 @@
+\definecolor{inkblack}{HTML}{1E1814}
+\definecolor{neutralgray}{HTML}{6B5D52}
+\definecolor{lightgraytext}{HTML}{8C7D70}
+\definecolor{slateborder}{HTML}{4A3F37}
+\definecolor{hairline}{HTML}{E2D7C8}
+\definecolor{boxbg}{HTML}{FAF6F0}
+\definecolor{pineaccent}{HTML}{C2410C}
+\definecolor{pineaccentdark}{HTML}{9A3412}
+\definecolor{accenttint}{HTML}{FDECE2}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=pineaccent,
+    citecolor=pineaccent,
+    urlcolor=pineaccent,
+    pdftitle={Pine Forums : Architecture Proposal Document},
+    pdfsubject={System Architecture Proposal},
+    bookmarksnumbered=true,
+    bookmarksopen=true
+}
+
+% Header and footer styling
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{neutralgray}Pine Forums : Architecture Proposal}
+\fancyhead[R]{\small\color{neutralgray}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\color{neutralgray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{%
+    \fancyhf{}
+    \fancyfoot[C]{\small\color{neutralgray}\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+}
+
+% Section heading formatting
+\titleformat{\section}
+    {\Large\bfseries\color{inkblack}}
+    {\thesection}{0.8em}{}
+    [\vspace{2pt}{\color{pineaccent}\titlerule[0.7pt]}]
+\titleformat{\subsection}
+    {\large\bfseries\color{inkblack}}
+    {\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}
+    {\normalsize\bfseries\color{pineaccentdark}}
+    {\thesubsubsection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\titlespacing*{\subsection}{0pt}{13pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{9pt}{3pt}
+
+% Caption formatting
+\captionsetup{
+    font=small,
+    labelfont={bf,color=inkblack},
+    textfont={color=neutralgray},
+    skip=6pt
+}
+
+% Cover Page Logo (assets/logo-light.png)
+\newcommand{\pineCoverLogo}{%
+    \begin{center}
+        \includegraphics[width=9.5cm]{assets/logo-light.png}
+    \end{center}
+}
+
+% Framed UI Screenshot Macro
+\newcommand{\uishot}[4]{%
+    \begin{figure}[htbp]
+        \centering
+        {\setlength{\fboxsep}{2pt}\setlength{\fboxrule}{0.6pt}\fcolorbox{lightgraytext!55}{white}{\includegraphics[#2]{#1}}}
+        \caption{#3}
+        \label{#4}
+    \end{figure}
+}
+
+% Table column helpers
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\emergencystretch=1.5em

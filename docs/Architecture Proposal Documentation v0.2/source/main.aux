@@ -1,0 +1,118 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}System Overview and Architectural Scope}{1}{section.1}\protected@file@percent }
+\newlabel{sec:overview}{{1}{1}{System Overview and Architectural Scope}{section.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Platform Capabilities and User Roles}{1}{subsection.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Architectural Tiers}{1}{subsection.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}System Context and High-Level Topology}{1}{section.2}\protected@file@percent }
+\newlabel{sec:context_topology}{{2}{1}{System Context and High-Level Topology}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}System Boundary and External Integrations}{1}{subsection.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Pine Forums high-level system architecture and request routing topology.}}{2}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:system_architecture}{{1}{2}{Pine Forums high-level system architecture and request routing topology}{figure.caption.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Single-Origin Gateway Routing}{2}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Subsystem and Component Architecture}{2}{section.3}\protected@file@percent }
+\newlabel{sec:components}{{3}{2}{Subsystem and Component Architecture}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Edge and Reverse Proxy Gateway}{2}{subsection.3.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Nginx Single-Origin Reverse Proxy Routing Rules}}{3}{table.caption.2}\protected@file@percent }
+\newlabel{tab:gateway_routing}{{1}{3}{Nginx Single-Origin Reverse Proxy Routing Rules}{table.caption.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Core REST Service (PHP 8.3-FPM)}{3}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Real-Time Chat Service (Rust / Axum / Tokio)}{4}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Client Web Application}{4}{subsection.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Data Architecture and Persistence}{4}{section.4}\protected@file@percent }
+\newlabel{sec:data_architecture}{{4}{4}{Data Architecture and Persistence}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Logical Domain Entities and Relationships}{4}{subsection.4.1}\protected@file@percent }
+\gdef \LT@i {\LT@entry 
+    {1}{100.2037pt}\LT@entry 
+    {1}{162.79968pt}\LT@entry 
+    {1}{80.28644pt}\LT@entry 
+    {1}{131.50148pt}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Logical entity-relationship model across core forum, voting, real-time chat, and workspace collections.}}{5}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:data_model_er}{{2}{5}{Logical entity-relationship model across core forum, voting, real-time chat, and workspace collections}{figure.caption.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Indexing Strategy}{5}{subsection.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces MongoDB Collection Index Architecture}}{5}{table.2}\protected@file@percent }
+\newlabel{tab:mongo_indexes}{{2}{5}{MongoDB Collection Index Architecture}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}In-Memory Redis Keyspace}{6}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Communication, Interfaces, and System Workflows}{6}{section.5}\protected@file@percent }
+\newlabel{sec:communication_workflows}{{5}{6}{Communication, Interfaces, and System Workflows}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Uniform HTTP Contract and Endpoint Matrix}{6}{subsection.5.1}\protected@file@percent }
+\gdef \LT@ii {\LT@entry 
+    {1}{68.9055pt}\LT@entry 
+    {1}{162.79968pt}\LT@entry 
+    {1}{68.9055pt}\LT@entry 
+    {1}{159.95424pt}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Redis 7 Logical Keyspace Architecture}}{7}{table.caption.4}\protected@file@percent }
+\newlabel{tab:redis_keyspace}{{3}{7}{Redis 7 Logical Keyspace Architecture}{table.caption.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Platform REST API Interface Summary}}{7}{table.4}\protected@file@percent }
+\newlabel{tab:rest_endpoints}{{4}{7}{Platform REST API Interface Summary}{table.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Cross-Service Authentication and Session Management}{8}{subsection.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Cross-service credential login, session cookie issuance, and WebSocket handshake verification.}}{9}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:auth_sequence}{{3}{9}{Cross-service credential login, session cookie issuance, and WebSocket handshake verification}{figure.caption.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Transactional Vote Accounting and Concurrency Control}{9}{subsection.5.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Vote state transition model illustrating ledger mutations and net score deltas.}}{10}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:vote_state_machine}{{4}{10}{Vote state transition model illustrating ledger mutations and net score deltas}{figure.caption.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Vote State Transition Matrix and Transactional Ledger Actions}}{10}{table.caption.7}\protected@file@percent }
+\newlabel{tab:vote_matrix}{{5}{10}{Vote State Transition Matrix and Transactional Ledger Actions}{table.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Feed Ranking, Aggregation, and Two-Stage Hydration}{11}{subsection.5.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Two-stage feed ranking, shared Redis base-page caching, and batched per-user hydration.}}{11}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:feed_pipeline}{{5}{11}{Two-stage feed ranking, shared Redis base-page caching, and batched per-user hydration}{figure.caption.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Generative AI Post Summarization Pipeline}{11}{subsection.5.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Cache-aside AI summarization workflow with OpenRouter inference, 24-hour caching, and extractive fallback.}}{12}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:ai_summary_flow}{{6}{12}{Cache-aside AI summarization workflow with OpenRouter inference, 24-hour caching, and extractive fallback}{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.6}Mature Content Age-Verification Workflow}{12}{subsection.5.6}\protected@file@percent }
+\newlabel{sec:age_verification_workflow}{{5.6}{12}{Mature Content Age-Verification Workflow}{subsection.5.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces External age-verification workflow gating access to mature and NSFW content.}}{12}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:age_verification_flow}{{7}{12}{External age-verification workflow gating access to mature and NSFW content}{figure.caption.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7}Real-Time Chat and Asynchronous Messaging Workflows}{12}{subsection.5.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Real-time WebSocket chat lifecycle and Redis Pub/Sub cross-connection message fanout.}}{13}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:chat_pubsub_sequence}{{8}{13}{Real-time WebSocket chat lifecycle and Redis Pub/Sub cross-connection message fanout}{figure.caption.11}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces WebSocket Event Protocol on \texttt  {/ws/chat}}}{13}{table.caption.12}\protected@file@percent }
+\newlabel{tab:ws_frames}{{6}{13}{WebSocket Event Protocol on \texttt {/ws/chat}}{table.caption.12}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}User Interface Architecture}{14}{section.6}\protected@file@percent }
+\newlabel{sec:ui_architecture}{{6}{14}{User Interface Architecture}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Application Shell, Responsive Layout, and Visual Identity}{14}{subsection.6.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Persistent frontend application shell, responsive mobile adaptation, and global modal/drawer overlays.}}{14}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:ui_shell}{{9}{14}{Persistent frontend application shell, responsive mobile adaptation, and global modal/drawer overlays}{figure.caption.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Core Feeds and Responsive Views}{14}{subsection.6.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Desktop three-column application shell and primary feed stream with discovery rail and contextual sidebar.}}{15}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:ui_feed_desktop}{{10}{15}{Desktop three-column application shell and primary feed stream with discovery rail and contextual sidebar}{figure.caption.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Responsive mobile feed presentation with collapsible navigation drawer trigger and persistent bottom navigation bar.}}{15}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:ui_feed_mobile}{{11}{15}{Responsive mobile feed presentation with collapsible navigation drawer trigger and persistent bottom navigation bar}{figure.caption.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Discussion Threads, AI Summaries, and Content Creation}{16}{subsection.6.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Post detail view featuring moderation pinning, AI Summary trigger, comment search, and nested reply tree.}}{16}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:ui_thread_ai}{{12}{16}{Post detail view featuring moderation pinning, AI Summary trigger, comment search, and nested reply tree}{figure.caption.16}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Multi-format post composer supporting tabbed media modes, flair selection, content tags, rich formatting, and saved drafts.}}{17}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:ui_composer}{{13}{17}{Multi-format post composer supporting tabbed media modes, flair selection, content tags, rich formatting, and saved drafts}{figure.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Communities and Moderation}{17}{subsection.6.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces Community hub displaying custom banner, flair filters, rules accordion, bookmarks, and moderator sidebar controls.}}{18}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:ui_community_mod}{{14}{18}{Community hub displaying custom banner, flair filters, rules accordion, bookmarks, and moderator sidebar controls}{figure.caption.18}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Real-Time Chat, Avatar Studio, and Discovery}{18}{subsection.6.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Anchored two-pane real-time chat drawer displaying live presence indicators and conversation stream.}}{19}{figure.caption.19}\protected@file@percent }
+\newlabel{fig:ui_chat_drawer}{{15}{19}{Anchored two-pane real-time chat drawer displaying live presence indicators and conversation stream}{figure.caption.19}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Interactive Avatar Studio modal showcasing live character preview, geometry sliders, color palettes, and accessory categories.}}{19}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:ui_avatar_studio}{{16}{19}{Interactive Avatar Studio modal showcasing live character preview, geometry sliders, color palettes, and accessory categories}{figure.caption.20}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces Scoped multi-entity search results alongside the notifications popover separating activity alerts and messages.}}{20}{figure.caption.21}\protected@file@percent }
+\newlabel{fig:ui_search_inbox}{{17}{20}{Scoped multi-entity search results alongside the notifications popover separating activity alerts and messages}{figure.caption.21}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}Visual Showcase Inventory}{20}{subsection.6.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Inventory of User Interface Visual Showcases}}{20}{table.caption.22}\protected@file@percent }
+\newlabel{tab:ui_showcase_inventory}{{7}{20}{Inventory of User Interface Visual Showcases}{table.caption.22}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Security and Reliability Architecture}{20}{section.7}\protected@file@percent }
+\newlabel{sec:security_reliability}{{7}{20}{Security and Reliability Architecture}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Authentication, Transport, and Session Security}{20}{subsection.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Authorization, Content Governance, and Age Gating}{21}{subsection.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Reliability and Concurrency Guarantees}{21}{subsection.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Deployment and Infrastructure}{21}{section.8}\protected@file@percent }
+\newlabel{sec:deployment}{{8}{21}{Deployment and Infrastructure}{section.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Containerized Service Topology}{21}{subsection.8.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces Containerized deployment topology, persistent storage volumes, and edge-to-origin TLS path.}}{22}{figure.caption.23}\protected@file@percent }
+\newlabel{fig:deployment_topology}{{18}{22}{Containerized deployment topology, persistent storage volumes, and edge-to-origin TLS path}{figure.caption.23}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Production Edge and Cluster Operations}{22}{subsection.8.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Containerized Service Topology and Persistence Mapping}}{23}{table.caption.24}\protected@file@percent }
+\newlabel{tab:docker_services}{{8}{23}{Containerized Service Topology and Persistence Mapping}{table.caption.24}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Architectural Decisions and Rationale}{24}{section.9}\protected@file@percent }
+\newlabel{sec:decisions_rationale}{{9}{24}{Architectural Decisions and Rationale}{section.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Key Architectural Decisions and Technical Rationale}}{24}{table.caption.25}\protected@file@percent }
+\newlabel{tab:decisions}{{9}{24}{Key Architectural Decisions and Technical Rationale}{table.caption.25}{}}
+\gdef \@abspage@last{26}

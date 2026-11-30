@@ -1,0 +1,88 @@
+\clearpage
+\section{User Interface Architecture}
+\label{sec:ui_architecture}
+
+\subsection{Application Shell, Responsive Layout, and Visual Identity}
+
+The client interface presents a persistent multi-column workspace tailored for continuous discussion browsing, thread participation, and live messaging. As illustrated in Figure~\ref{fig:ui_shell}, a top navigation bar anchors global search, content creation, notifications, chat access, theme switching, and account controls above three vertical columns: a collapsible left navigation rail, a centered primary route viewport, and a contextual right rail displaying community rules or recent browsing history. On smaller viewports, the left rail collapses into a slide-over drawer paired with a persistent mobile bottom navigation bar.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{\input{tikz/ui_shell_architecture}}
+    \caption{Persistent frontend application shell, responsive mobile adaptation, and global modal/drawer overlays.}
+    \label{fig:ui_shell}
+\end{figure}
+
+Global overlays mount outside the main scrolling viewport so members can open real-time chat conversations, customize their character avatar, draft posts or communities, inspect full-resolution media lightboxes, or complete age verification without losing their scroll position. Visual styling implements the Amber Espresso light and dark theme pair, uniting deep espresso ink and burnt-orange accents with balanced editorial typography and reduced-motion accessibility support.
+
+\FloatBarrier
+
+\subsection{Core Feeds and Responsive Views}
+
+Primary discovery streams cover Home, Popular, News, Explore, All, and user-curated Custom Feeds, supporting five ranking modes alongside feed personalization, region filters, and compact or expanded card density toggles. Figures~\ref{fig:ui_feed_desktop} and~\ref{fig:ui_feed_mobile} illustrate the desktop three-column workspace and its responsive mobile counterpart.
+
+\uishot{assets/SS1.png}{width=0.97\textwidth}{Desktop three-column application shell and primary feed stream with discovery rail and contextual sidebar.}{fig:ui_feed_desktop}
+
+\uishot{assets/SS2.png}{height=8.8cm,keepaspectratio}{Responsive mobile feed presentation with collapsible navigation drawer trigger and persistent bottom navigation bar.}{fig:ui_feed_mobile}
+
+\FloatBarrier
+
+\subsection{Discussion Threads, AI Summaries, and Content Creation}
+
+Thread detail views pair a full post card with an inline AI Summary trigger (expanding to display a concise TL;DR, key discussion takeaways, and tone classification), comment search, and arbitrarily nested comment trees with inline moderation actions. Content creation supports text, images and video, external links, and interactive polls alongside saved drafts and content flags. Figures~\ref{fig:ui_thread_ai} and~\ref{fig:ui_composer} present the thread discussion interface and multi-format composer.
+
+\uishot{assets/SS3.png}{height=8.4cm,keepaspectratio}{Post detail view featuring moderation pinning, AI Summary trigger, comment search, and nested reply tree.}{fig:ui_thread_ai}
+
+\uishot{assets/SS4.png}{height=8.4cm,keepaspectratio}{Multi-format post composer supporting tabbed media modes, flair selection, content tags, rich formatting, and saved drafts.}{fig:ui_composer}
+
+\FloatBarrier
+
+\subsection{Communities and Moderation}
+
+Community pages adapt dynamically to Public, Restricted, and Private visibility policies, surfacing custom banners, flair filters, membership controls, rules accordions, community bookmarks, and welcome guides. Designated creators and moderators access dedicated moderator badges and moderation workspace controls directly from the community sidebar to review reports and approve, remove, pin, or lock posts and comments (Figure~\ref{fig:ui_community_mod}). Access to mature or NSFW content remains governed by the external age-verification gate documented in Section~\ref{sec:age_verification_workflow}.
+
+\uishot{assets/SS5.png}{width=0.94\textwidth}{Community hub displaying custom banner, flair filters, rules accordion, bookmarks, and moderator sidebar controls.}{fig:ui_community_mod}
+
+\FloatBarrier
+
+\subsection{Real-Time Chat, Avatar Studio, and Discovery}
+
+Interactive social and discovery surfaces span three primary interfaces:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Real-Time Chat Drawer (Figure~\ref{fig:ui_chat_drawer}):} A persistent two-pane overlay anchored at the bottom right (or expanded full-screen) displaying direct and group rooms, 90-second live online presence dots, room filters, and real-time message delivery.
+    \item \textbf{Interactive Avatar Studio (Figure~\ref{fig:ui_avatar_studio}):} A live character customization modal featuring cursor-reactive avatar preview, body shape presets, proportion sliders, color swatches, solid profile banner styling, and 50 accessories organized across six categories.
+    \item \textbf{Scoped Search and Activity Inbox (Figure~\ref{fig:ui_search_inbox}):} Multi-entity search filtering across posts, communities, media, comments, and users, paired with a top-bar notifications popover separating activity alerts from asynchronous direct messages.
+\end{itemize}
+
+\uishot{assets/SS6.png}{width=0.72\textwidth}{Anchored two-pane real-time chat drawer displaying live presence indicators and conversation stream.}{fig:ui_chat_drawer}
+
+\uishot{assets/SS7.png}{height=8.4cm,keepaspectratio}{Interactive Avatar Studio modal showcasing live character preview, geometry sliders, color palettes, and accessory categories.}{fig:ui_avatar_studio}
+
+\uishot{assets/SS8.png}{width=0.97\textwidth}{Scoped multi-entity search results alongside the notifications popover separating activity alerts and messages.}{fig:ui_search_inbox}
+
+\FloatBarrier
+
+\subsection{Visual Showcase Inventory}
+
+Table~\ref{tab:ui_showcase_inventory} catalogs all eight frontend views documented in this section.
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Inventory of User Interface Visual Showcases}
+    \label{tab:ui_showcase_inventory}
+    \begin{tabularx}{\textwidth}{L{3.5cm} L{2.8cm} L{2.7cm} X}
+        \toprule
+        \textbf{Interface Surface} & \textbf{Location} & \textbf{Viewport Form} & \textbf{Captured Capabilities} \\
+        \midrule
+        Desktop Feed Shell & Section~6.2 (Fig.~\ref{fig:ui_feed_desktop}) & Desktop Wide & Three-column layout, left community rail, sorted post cards, and right discovery rail. \\
+        Mobile Feed View & Section~6.2 (Fig.~\ref{fig:ui_feed_mobile}) & Mobile Portrait & Compact top header, full-width stream cards, and five-action bottom navigation bar. \\
+        Discussion Thread & Section~6.3 (Fig.~\ref{fig:ui_thread_ai}) & Desktop Thread & Pinned post card, AI Summary trigger, comment search, and nested reply controls. \\
+        Post Composer & Section~6.3 (Fig.~\ref{fig:ui_composer}) & Desktop Composer & Tabbed format switcher (Text, Images \& Video, Link, Poll), tags, flairs, and drafts. \\
+        Community Hub & Section~6.4 (Fig.~\ref{fig:ui_community_mod}) & Desktop Community & Custom banner, flair chips, community guide, rules sidebar, and moderator controls. \\
+        Real-Time Chat Drawer & Section~6.5 (Fig.~\ref{fig:ui_chat_drawer}) & Floating Overlay & Two-pane WebSocket chat drawer with live presence dots, room list, and composer. \\
+        Avatar Studio & Section~6.5 (Fig.~\ref{fig:ui_avatar_studio}) & Studio Modal & Live character preview, proportion sliders, color swatches, banner, and 50 accessories. \\
+        Search and Inbox & Section~6.5 (Fig.~\ref{fig:ui_search_inbox}) & Desktop Popover & Scoped search tabs paired with the Activity and Messages notification popover. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

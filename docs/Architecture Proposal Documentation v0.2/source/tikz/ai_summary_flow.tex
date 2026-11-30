@@ -1,0 +1,59 @@
+\begin{tikzpicture}[
+    >=stealth,
+    block/.style={
+        draw=slateborder,
+        fill=boxbg,
+        rounded corners=2pt,
+        minimum width=2.45cm,
+        minimum height=0.92cm,
+        align=center,
+        font=\scriptsize,
+        text=inkblack
+    },
+    decision/.style={
+        diamond,
+        aspect=2.0,
+        draw=pineaccent,
+        fill=white,
+        line width=0.9pt,
+        inner sep=1.5pt,
+        align=center,
+        font=\scriptsize\bfseries,
+        text=inkblack
+    },
+    alt/.style={
+        draw=neutralgray,
+        dashed,
+        fill=white,
+        rounded corners=2pt,
+        minimum width=2.8cm,
+        minimum height=0.92cm,
+        align=center,
+        font=\scriptsize,
+        text=inkblack
+    },
+    arrow/.style={->, draw=inkblack, line width=0.75pt},
+    lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, text=inkblack}
+]
+
+\node[block]    (req)     at (-0.45, 0)  {\textbf{Summary Request}\\{\tiny Target post identifier}};
+\node[decision] (rcache)  at (4.0, 0)    {Redis Cache\\Hit (24h)?};
+\node[decision] (mcache)  at (4.0, -2.6) {Persisted Summary\\on Post?};
+\node[block]    (llm)     at (8.1, -2.6) {\textbf{OpenRouter API}\\{\tiny Post body + metadata +}\\{\tiny top-5 comments by score}};
+\node[decision] (ok)      at (8.1, 0)    {Valid JSON\\Response?};
+\node[block]    (persist) at (12.8, 0)   {\textbf{Persist \& Cache}\\{\tiny Save on post record}\\{\tiny Write 24h Redis entry}};
+\node[block, draw=pineaccent, fill=accenttint] (ret) at (12.8, 1.65) {\textbf{Return 200 OK}\\{\tiny TL;DR, Key Points, Tone}};
+\node[alt]      (fail)    at (12.8, -2.6){\textbf{Extractive Fallback}\\{\tiny Synthesize summary from}\\{\tiny post text \& metadata}};
+
+\draw[arrow] (req) -- (rcache);
+\draw[arrow] (rcache.north) |- node[above, pos=0.72, lbl] {Redis hit} (ret.west);
+\draw[arrow] (rcache) -- node[right, lbl] {Miss} (mcache);
+\draw[arrow] (mcache) -- node[above, lbl] {Miss} (llm);
+\draw[arrow] (mcache.west) -- (-2.15, -2.6) -- (-2.15, 1.65) -- node[above, pos=0.45, lbl] {DB hit (backfill Redis)} (ret.west);
+\draw[arrow] (llm) -- (ok);
+\draw[arrow] (ok.east) -- node[above, lbl] {Yes} (persist.west);
+\draw[arrow] (persist) -- (ret);
+\draw[arrow] (ok.east) -- (10.35, 0) -- node[lbl, fill=white, pos=0.5] {No / Timeout} (10.35, -2.6) -- (fail.west);
+\draw[arrow] (fail.east) -- (14.55, -2.6) -- (14.55, 1.65) -- (ret.east);
+
+\end{tikzpicture}

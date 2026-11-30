@@ -1,0 +1,30 @@
+\section{Security and Reliability Architecture}
+\label{sec:security_reliability}
+
+\subsection{Authentication, Transport, and Session Security}
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Password Protection and Input Validation:} Account passwords are hashed using Argon2id (64\,MiB memory cost, 4 iterations, and 2 parallel threads). Registration enforces strict username character and length constraints alongside minimum password rules, and user response serializers strip password digests and internal normalization fields from all API payloads.
+    \item \textbf{Cryptographic Session Integrity:} Session cookies carry an HMAC-SHA256 signature computed over base64url-encoded claims using a shared secret known only to the PHP and Rust services. Both services verify signatures in constant time and reject expired or malformed tokens.
+    \item \textbf{Cookie Scoping and Single-Origin Defense:} Session cookies are issued with \texttt{HttpOnly}, \texttt{SameSite=Lax}, and \texttt{Secure} attributes over a single HTTPS origin, preventing client-side script access while eliminating cross-origin credential leakage.
+    \item \textbf{Immediate Cross-Service Revocation:} Because every authenticated REST request and WebSocket upgrade confirms the active JSON session record in Redis, logging out deletes the session entry and revokes access across both services immediately.
+    \item \textbf{End-to-End Encrypted Transport:} Cloudflare Full (Strict) TLS terminates client HTTPS and WSS streams at the edge and re-encrypts origin traffic to an HTTPS listener (port 443) on the Nginx gateway backed by an origin certificate.
+    \item \textbf{Rate Limiting:} Sliding-window counters in Redis (60-second windows keyed by IP or authenticated user per endpoint) throttle abusive traffic and return HTTP \texttt{429 Too Many Requests}.
+\end{itemize}
+
+\subsection{Authorization, Content Governance, and Age Gating}
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Canonical Community Roles:} Community membership records act as the single authority for member, moderator, and creator privileges. Moderation endpoints and community configuration updates verify moderator or creator membership before committing changes.
+    \item \textbf{Community Visibility Enforcement:} Server-side query filters enforce Public, Restricted, and Private community rules so non-members cannot access private community feeds or post details.
+    \item \textbf{External Age Verification:} Mature and NSFW threads remain masked until the authenticated member completes third-party verification through an external service such as AgeVerif. Automated machine-learning moderation is excluded in favor of explicit user flags and community moderator review.
+\end{itemize}
+
+\subsection{Reliability and Concurrency Guarantees}
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{ACID Vote Accounting:} MongoDB multi-document transactions under WiredTiger snapshot isolation, paired with unique compound indexes on vote ledgers, prevent double voting and lost score updates under high concurrency.
+    \item \textbf{Graceful AI Degradation:} If the OpenRouter API experiences high latency or downtime, the summarization pipeline switches automatically to a deterministic extractive fallback so post detail views remain responsive.
+    \item \textbf{Durable Cache and State Persistence:} Redis runs with append-only file (AOF) persistence enabled, while MongoDB runs as a replica set backed by automated daily database snapshots.
+    \item \textbf{Long-Lived Socket Stability:} Extended 3600-second read and send proxy timeouts on the WebSocket route, paired with 90-second presence heartbeats, maintain stable chat sessions across idle intervals.
+\end{itemize}
