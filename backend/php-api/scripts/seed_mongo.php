@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 declare(strict_types=1);
 
@@ -7,8 +7,8 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use MongoDB\BSON\ObjectId;
 use MongoDB\Client;
 
-$uri = getenv('MONGO_URI') ?: 'mongodb://localhost:27017/?replicaSet=rs0';
-$dbName = getenv('MONGO_DB') ?: 'pine_forums';
+$uri = getenv('MONGODB_URI') ?: getenv('MONGO_URI') ?: 'mongodb://localhost:27017/?replicaSet=rs0';
+$dbName = getenv('MONGODB_DB') ?: getenv('MONGO_DB') ?: 'pine_forums';
 
 $client = new Client($uri);
 $db = $client->selectDatabase($dbName);
@@ -41,43 +41,43 @@ foreach ($collections as $name) {
 }
 
 $db->selectCollection('users')->createIndexes([
-    ['key' => ['usernameLower' => 1], 'options' => ['unique' => true]],
-    ['key' => ['username' => 'text', 'displayName' => 'text', 'bio' => 'text'], 'options' => ['name' => 'users_text_idx']],
+    ['key' => ['usernameLower' => 1], 'unique' => true],
+    ['key' => ['username' => 'text', 'displayName' => 'text', 'bio' => 'text'], 'name' => 'users_text_idx'],
 ]);
 
 $db->selectCollection('communities')->createIndexes([
-    ['key' => ['nameLower' => 1], 'options' => ['unique' => true]],
+    ['key' => ['nameLower' => 1], 'unique' => true],
     ['key' => ['category' => 1, 'memberCount' => -1]],
-    ['key' => ['name' => 'text', 'description' => 'text'], 'options' => ['name' => 'communities_text_idx']],
+    ['key' => ['name' => 'text', 'description' => 'text'], 'name' => 'communities_text_idx'],
 ]);
 
 $db->selectCollection('community_members')->createIndexes([
-    ['key' => ['communityName' => 1, 'userId' => 1], 'options' => ['unique' => true]],
+    ['key' => ['communityName' => 1, 'userId' => 1], 'unique' => true],
     ['key' => ['userId' => 1, 'joinedAtMs' => -1]],
 ]);
 
 $db->selectCollection('posts')->createIndexes([
     ['key' => ['communityName' => 1, 'isRemovedByMod' => 1, 'isPinned' => -1, 'createdAtMs' => -1]],
     ['key' => ['communityName' => 1, 'isRemovedByMod' => 1, 'score' => -1, 'createdAtMs' => -1]],
-    ['key' => ['authorUsername' => 1, 'createdAtMs' => 1]],
-    ['key' => ['title' => 'text', 'body' => 'text'], 'options' => ['name' => 'posts_text_idx']],
+    ['key' => ['authorUsername' => 1, 'createdAtMs' => -1]],
+    ['key' => ['title' => 'text', 'body' => 'text'], 'name' => 'posts_text_idx'],
 ]);
 
 $db->selectCollection('post_votes')->createIndexes([
-    ['key' => ['postId' => 1, 'userId' => 1], 'options' => ['unique' => true]],
+    ['key' => ['postId' => 1, 'userId' => 1], 'unique' => true],
 ]);
 
 $db->selectCollection('poll_votes')->createIndexes([
-    ['key' => ['postId' => 1, 'userId' => 1], 'options' => ['unique' => true]],
+    ['key' => ['postId' => 1, 'userId' => 1], 'unique' => true],
 ]);
 
 $db->selectCollection('comments')->createIndexes([
     ['key' => ['postId' => 1, 'createdAtMs' => 1]],
-    ['key' => ['body' => 'text'], 'options' => ['name' => 'comments_text_idx']],
+    ['key' => ['body' => 'text'], 'name' => 'comments_text_idx'],
 ]);
 
 $db->selectCollection('comment_votes')->createIndexes([
-    ['key' => ['commentId' => 1, 'userId' => 1], 'options' => ['unique' => true]],
+    ['key' => ['commentId' => 1, 'userId' => 1], 'unique' => true],
 ]);
 
 $db->selectCollection('chat_conversations')->createIndexes([

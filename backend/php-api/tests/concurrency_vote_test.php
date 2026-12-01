@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 declare(strict_types=1);
 
@@ -12,8 +12,8 @@ if (!function_exists('pcntl_fork')) {
     exit(1);
 }
 
-$uri = getenv('MONGO_URI') ?: 'mongodb://localhost:27017/?replicaSet=rs0';
-$dbName = getenv('MONGO_DB') ?: 'pine_forums';
+$uri = getenv('MONGODB_URI') ?: getenv('MONGO_URI') ?: 'mongodb://localhost:27017/?replicaSet=rs0';
+$dbName = getenv('MONGODB_DB') ?: getenv('MONGO_DB') ?: 'pine_forums';
 
 $client = new Client($uri);
 $db = $client->selectDatabase($dbName);

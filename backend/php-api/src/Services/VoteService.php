@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 declare(strict_types=1);
 
@@ -31,7 +31,7 @@ final class VoteService
         $resultingVote = 0;
 
         try {
-            $session->withTransaction(function () use (
+            \MongoDB\with_transaction($session, function () use (
                 $session,
                 $postId,
                 $userId,
@@ -116,7 +116,7 @@ final class VoteService
         $resultingVote = 0;
 
         try {
-            $session->withTransaction(function () use (
+            \MongoDB\with_transaction($session, function () use (
                 $session,
                 $commentId,
                 $userId,

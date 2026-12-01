@@ -1,4 +1,4 @@
-﻿# Database Layer (`fahd-database`)
+# Database Layer (`fahd-database`)
 
 - **Seed & Indexes (`backend/php-api/scripts/seed_mongo.php`):** Creates collections, unique compound and text indexes, and canonical sample documents.
 - **Transactional Voting (`backend/php-api/src/Services/VoteService.php`):** Executes `votePost` and `voteComment` inside MongoDB transactions using toggle-off state transitions, `delta = next - previous`, atomic `$inc` on `score`, and author karma increments.
