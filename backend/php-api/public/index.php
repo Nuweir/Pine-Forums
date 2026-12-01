@@ -9,6 +9,8 @@ use Pine\Config\MongoConnection;
 use Pine\Config\RedisClient;
 use Pine\Controllers\AuthController;
 use Pine\Controllers\PostSummaryController;
+use Pine\Controllers\SocialController;
+use Pine\Controllers\UserController;
 use Pine\Http\AuthMiddleware;
 use Pine\Http\HttpException;
 use Pine\Http\Request;
@@ -36,6 +38,15 @@ $router->get('/api/auth/me', [$authController, 'me']);
 $router->post('/api/auth/register', [$authController, 'register']);
 $router->post('/api/auth/login', [$authController, 'login']);
 $router->post('/api/auth/logout', [$authController, 'logout']);
+
+$userController = new UserController();
+$router->get('/api/users', [$userController, 'listUsers']);
+$router->get('/api/users/:user', [$userController, 'get']);
+$router->patch('/api/users/me', [$userController, 'updateMe']);
+$router->post('/api/users/:username/follow', [$userController, 'toggleFollow']);
+
+$socialController = new SocialController();
+$router->post('/api/social/:list/:itemId', [$socialController, 'toggle']);
 
 $postSummaryController = new PostSummaryController();
 $router->post('/api/posts/:postId/summary', [$postSummaryController, 'summarize']);

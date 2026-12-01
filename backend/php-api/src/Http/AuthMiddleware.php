@@ -35,7 +35,7 @@ final class AuthMiddleware
 
         $payloadJson = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         $payloadB64 = self::base64UrlEncode($payloadJson);
-        $secret = Env::require('APP_SECRET');
+        $secret = self::appSecret();
         $sigRaw = hash_hmac('sha256', $payloadB64, $secret, true);
         $sigB64 = self::base64UrlEncode($sigRaw);
 
@@ -64,7 +64,7 @@ final class AuthMiddleware
             return $request;
         }
 
-        $secret = Env::require('APP_SECRET');
+        $secret = self::appSecret();
         $expectedSigB64 = self::base64UrlEncode(hash_hmac('sha256', $payloadB64, $secret, true));
         if (!hash_equals($expectedSigB64, $sigB64)) {
             return $request;
@@ -94,18 +94,25 @@ final class AuthMiddleware
             return $request;
         }
 
-        try {
-            $session = RedisClient::getSession($sid);
-        } catch (\Throwable) {
-            return $request;
-        }
+        $session = RedisClient::getSession($sid);
         if ($session === null) {
             return $request;
         }
 
+        $sessionUserId = $session['userId'] ?? null;
+        $sessionUsername = $session['username'] ?? null;
+        if (
+            !is_string($sessionUserId) ||
+            !is_string($sessionUsername) ||
+            $sessionUserId !== $sub ||
+            $sessionUsername !== $usr
+        ) {
+            return $request;
+        }
+
         return $request->withUser([
-            'userId' => (string) ($session['userId'] ?? $sub),
-            'username' => (string) ($session['username'] ?? $usr),
+            'userId' => $sessionUserId,
+            'username' => $sessionUsername,
             'sid' => $sid,
         ]);
     }
@@ -121,6 +128,16 @@ final class AuthMiddleware
         }
 
         return $user;
+    }
+
+    private static function appSecret(): string
+    {
+        $secret = Env::require('APP_SECRET');
+        if (strlen($secret) < 32) {
+            throw new \RuntimeException('APP_SECRET must be at least 32 characters');
+        }
+
+        return $secret;
     }
 
     private static function base64UrlEncode(string $data): string
