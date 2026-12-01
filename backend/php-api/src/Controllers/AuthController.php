@@ -36,9 +36,16 @@ final class AuthController
     public function register(Request $request): void
     {
         $body = $request->body();
-        $username = trim((string) ($body['username'] ?? ''));
-        $displayName = trim((string) ($body['displayName'] ?? ''));
-        $password = (string) ($body['password'] ?? '');
+        $usernameInput = $body['username'] ?? null;
+        $displayNameInput = $body['displayName'] ?? '';
+        $passwordInput = $body['password'] ?? null;
+        if (!is_string($usernameInput) || !is_string($displayNameInput) || !is_string($passwordInput)) {
+            throw new HttpException('Username, display name, and password must be strings', 400);
+        }
+
+        $username = trim($usernameInput);
+        $displayName = trim($displayNameInput);
+        $password = $passwordInput;
 
         $usernameLen = strlen($username);
         if ($usernameLen < 3 || $usernameLen > 30 || !preg_match('/^[A-Za-z0-9_-]+$/', $username)) {
@@ -47,11 +54,11 @@ final class AuthController
 
         if ($displayName === '') {
             $displayName = $username;
-        } elseif (mb_strlen($displayName) > 50) {
+        } elseif (self::characterLength($displayName) > 50) {
             throw new HttpException('Display name must be at most 50 characters', 400);
         }
 
-        if (strlen($password) < 6) {
+        if (self::characterLength($password) < 6) {
             throw new HttpException('Password must be at least 6 characters', 400);
         }
 
@@ -75,7 +82,7 @@ final class AuthController
             'usernameLower' => $usernameLower,
             'displayName' => $displayName,
             'passwordHash' => $passwordHash,
-            'initial' => strtoupper(substr($displayName, 0, 1)),
+            'initial' => self::initial($displayName),
             'bio' => '',
             'karma' => 1,
             'postKarma' => 1,
@@ -113,8 +120,14 @@ final class AuthController
     public function login(Request $request): void
     {
         $body = $request->body();
-        $username = trim((string) ($body['username'] ?? ''));
-        $password = (string) ($body['password'] ?? '');
+        $usernameInput = $body['username'] ?? null;
+        $passwordInput = $body['password'] ?? null;
+        if (!is_string($usernameInput) || !is_string($passwordInput)) {
+            throw new HttpException('Username and password must be strings', 400);
+        }
+
+        $username = trim($usernameInput);
+        $password = $passwordInput;
 
         if ($username === '' || $password === '') {
             throw new HttpException('Username and password are required', 400);
@@ -143,5 +156,29 @@ final class AuthController
 
         Response::clearSessionCookie();
         Response::ok(null);
+    }
+
+    private static function characterLength(string $value): int
+    {
+        if (function_exists('mb_strlen')) {
+            return mb_strlen($value, 'UTF-8');
+        }
+
+        $count = preg_match_all('/./us', $value);
+        if ($count === false) {
+            throw new HttpException('Input must be valid UTF-8', 400);
+        }
+
+        return $count;
+    }
+
+    private static function initial(string $value): string
+    {
+        if (function_exists('mb_substr')) {
+            return mb_strtoupper(mb_substr($value, 0, 1, 'UTF-8'), 'UTF-8');
+        }
+
+        preg_match('/^./us', $value, $matches);
+        return strtoupper($matches[0] ?? 'U');
     }
 }
