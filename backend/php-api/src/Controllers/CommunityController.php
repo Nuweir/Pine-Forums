@@ -112,7 +112,7 @@ final class CommunityController
 
         $session = $this->client->startSession();
         try {
-            $session->withTransaction(function () use ($session, $doc, $slug, $auth, $nowMs): void {
+            \MongoDB\with_transaction($session, function () use ($session, $doc, $slug, $auth, $nowMs): void {
                 $this->db->selectCollection('communities')->insertOne($doc, ['session' => $session]);
                 $this->db->selectCollection('community_members')->insertOne([
                     'communityName' => $slug,
@@ -214,7 +214,7 @@ final class CommunityController
 
         $session = $this->client->startSession();
         try {
-            $session->withTransaction(function () use (
+            \MongoDB\with_transaction($session, function () use (
                 $session,
                 $comm,
                 $commName,
