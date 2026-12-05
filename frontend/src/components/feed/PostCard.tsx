@@ -29,6 +29,7 @@ import {
   VolumeOnIcon,
 } from '../icons/PineIcons';
 import { AISummaryPanel } from './AISummaryPanel';
+import { SensitiveImage } from '../ui/SensitiveImage';
 
 interface PostCardProps {
   post: Post;
@@ -666,7 +667,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               <img
                 src={post.imageUrl || post.thumbnailUrl}
                 alt={post.title}
-                className="w-28 h-20 rounded-xl object-cover border"
+                className={`w-28 h-20 rounded-xl object-cover border ${post.isNsfw ? 'blur-md brightness-75' : ''}`}
                 style={{ borderColor: 'var(--border-hairline)' }}
               />
               {post.postType === 'link' && (
@@ -847,11 +848,13 @@ export const PostCard: React.FC<PostCardProps> = ({
         </div>
       )}
 
-      {/* Full-width bottom media in Card mode (for image posts) */}
+      {/* Full-width bottom media in Card mode (for image posts, with ML/NSFW Liquid Glass blur) */}
       {post.imageUrl && post.postType !== 'video' && !compact && !editing && (
-        <button
-          type="button"
-          onClick={() => {
+        <SensitiveImage
+          src={post.imageUrl}
+          alt={post.title}
+          isNsfw={post.isNsfw}
+          onOpenLightbox={() => {
             recordRecentPost(post.id);
             setLightboxImage({
               src: post.imageUrl!,
@@ -859,15 +862,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               link: postUrl,
             });
           }}
-          className="block w-full mb-3 overflow-hidden rounded-[14px] sm:rounded-[16px] border cursor-zoom-in text-left"
-          style={{ borderColor: 'var(--border-hairline)' }}
-        >
-          <img
-            src={post.imageUrl}
-            alt={post.title}
-            className="w-full h-[210px] sm:h-[260px] object-cover block"
-          />
-        </button>
+        />
       )}
 
       {/* Action Bar */}

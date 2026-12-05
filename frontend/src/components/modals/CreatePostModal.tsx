@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
 import type { PostType } from '../../types';
 import { APPLE_BACKDROP_TRANSITION, APPLE_SHEET_VARIANTS } from '../../utils/appleMotion';
+import { classifyImageUrl } from '../../utils/nsfwDetector';
 import { CloseIcon, ExternalLinkIcon } from '../icons/PineIcons';
+import { SensitiveImage } from '../ui/SensitiveImage';
 
 export const CreatePostModal: React.FC = () => {
   const {
@@ -30,6 +32,48 @@ export const CreatePostModal: React.FC = () => {
   const [isNsfw, setIsNsfw] = useState(false);
   const [isSpoiler, setIsSpoiler] = useState(false);
   const [isOc, setIsOc] = useState(false);
+  const [mlScanStatus, setMlScanStatus] = useState<'idle' | 'scanning' | 'flagged' | 'safe'>('idle');
+
+  useEffect(() => {
+    const trimmed = imageUrl.trim();
+    if (postType !== 'image' || !trimmed) {
+      setMlScanStatus('idle');
+      return;
+    }
+
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      setMlScanStatus('scanning');
+      void classifyImageUrl(trimmed).then((res) => {
+        if (cancelled) return;
+        if (res?.isExplicit) {
+          setIsNsfw(true);
+          setMlScanStatus('flagged');
+        } else if (res) {
+          setMlScanStatus('safe');
+        } else {
+          setMlScanStatus('idle');
+        }
+      });
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [imageUrl, postType]);
+
+  const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setImageUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const selectedCommunity = communities.find((c) => c.name === communityName);
 
@@ -292,13 +336,31 @@ export const CreatePostModal: React.FC = () => {
           </div>
 
           {postType === 'image' && (
-            <div>
-              <label className="block text-[12px] font-semibold mb-1">Image URL</label>
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-[12px] font-semibold">Image URL or Upload</label>
+                <label
+                  className="px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer hover:opacity-85"
+                  style={{
+                    backgroundColor: 'var(--bg-pill)',
+                    borderColor: 'var(--border-hairline)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  <span>Upload Image</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageFile}
+                    className="hidden"
+                  />
+                </label>
+              </div>
               <input
                 type="text"
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="https://example.com/image.png"
+                placeholder="https://example.com/image.png or upload a local file"
                 className="w-full h-10 px-3.5 rounded-xl border text-[13px] outline-none"
                 style={{
                   backgroundColor: 'var(--bg-canvas)',
@@ -306,6 +368,35 @@ export const CreatePostModal: React.FC = () => {
                   color: 'var(--text-primary)',
                 }}
               />
+              {mlScanStatus !== 'idle' && (
+                <div
+                  className="text-[11px] font-medium px-3 py-1.5 rounded-lg"
+                  style={
+                    mlScanStatus === 'flagged'
+                      ? {
+                          backgroundColor: 'var(--aqua-red-tint)',
+                          color: 'var(--aqua-danger)',
+                        }
+                      : {
+                          backgroundColor: 'var(--bg-pill)',
+                          color: 'var(--text-secondary)',
+                        }
+                  }
+                >
+                  {mlScanStatus === 'scanning' && 'Scanning image with on-device ML...'}
+                  {mlScanStatus === 'flagged' && 'Sensitive content detected — NSFW (18+) tag enabled automatically.'}
+                  {mlScanStatus === 'safe' && 'On-device ML check passed (no explicit content detected).'}
+                </div>
+              )}
+              {imageUrl && (
+                <SensitiveImage
+                  src={imageUrl}
+                  alt="Preview"
+                  isNsfw={isNsfw}
+                  className="w-full max-h-48 object-cover block"
+                  containerClassName="relative w-full overflow-hidden rounded-xl border"
+                />
+              )}
             </div>
           )}
 
