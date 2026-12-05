@@ -12,6 +12,7 @@ use Pine\Http\AuthMiddleware;
 use Pine\Http\HttpException;
 use Pine\Http\Request;
 use Pine\Http\Response;
+use Pine\Services\FeedCacheService;
 use Pine\Services\Serializer;
 use Pine\Services\VoteService;
 use RuntimeException;
@@ -33,6 +34,23 @@ final class PostController
         $page = max(1, (int) ($request->query('page') ?? '1'));
         $limit = max(1, min(50, (int) ($request->query('limit') ?? '20')));
         $skip = ($page - 1) * $limit;
+
+        $isPublicCacheable = $request->user() === null;
+        $cacheParams = [
+            'community' => $community,
+            'author' => $author,
+            'feed' => $feed,
+            'sort' => $sort,
+            'page' => $page,
+            'limit' => $limit,
+        ];
+        if ($isPublicCacheable) {
+            $cached = FeedCacheService::get($cacheParams);
+            if ($cached !== null) {
+                Response::ok($cached);
+                return;
+            }
+        }
 
         $filter = ['isRemovedByMod' => ['$ne' => true]];
 
@@ -77,13 +95,19 @@ final class PostController
 
         $items = $this->hydratePosts($docs, $request->user());
 
-        Response::ok([
+        $payload = [
             'items' => $items,
             'page' => $page,
             'limit' => $limit,
             'total' => $total,
             'hasMore' => ($skip + count($items)) < $total,
-        ]);
+        ];
+
+        if ($isPublicCacheable) {
+            FeedCacheService::set($cacheParams, $payload);
+        }
+
+        Response::ok($payload);
     }
 
     public function show(Request $request): void
@@ -227,6 +251,7 @@ final class PostController
             $session->endSession();
         }
 
+        FeedCacheService::invalidate();
         Response::ok(self::formatPost($postDoc, 1, null), 201);
     }
 
@@ -328,6 +353,7 @@ final class PostController
             $session->endSession();
         }
 
+        FeedCacheService::invalidate();
         Response::ok(null);
     }
 
@@ -362,6 +388,7 @@ final class PostController
             $postDto['userPollVoteId'] = $userPollVoteId;
         }
 
+        FeedCacheService::invalidate();
         Response::ok($postDto);
     }
 

@@ -10,6 +10,7 @@ use Pine\Config\RedisClient;
 use Pine\Controllers\AuthController;
 use Pine\Controllers\CommentController;
 use Pine\Controllers\CommunityController;
+use Pine\Controllers\DocsController;
 use Pine\Controllers\PostController;
 use Pine\Controllers\PostSummaryController;
 use Pine\Controllers\SearchController;
@@ -21,6 +22,7 @@ use Pine\Http\HttpException;
 use Pine\Http\Request;
 use Pine\Http\Response;
 use Pine\Http\Router;
+use Pine\Services\RateLimiter;
 use Pine\Services\VoteService;
 
 Env::load(dirname(__DIR__, 3) . '/.env');
@@ -38,6 +40,10 @@ $router->get('/api/health', static function (Request $req): void {
         'redis' => $redisOk,
     ]);
 });
+
+$docsController = new DocsController();
+$router->get('/api/docs', [$docsController, 'ui']);
+$router->get('/api/openapi.json', [$docsController, 'spec']);
 
 $authController = new AuthController();
 $router->get('/api/auth/me', [$authController, 'me']);
@@ -103,6 +109,7 @@ $router->delete('/api/workspace/:resource/:itemId', [$workspaceController, 'dele
 
 try {
     $request = AuthMiddleware::authenticate(Request::fromGlobals());
+    RateLimiter::check($request);
     $router->dispatch($request);
 } catch (HttpException $e) {
     Response::error($e->getMessage(), $e->statusCode());

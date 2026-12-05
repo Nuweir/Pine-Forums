@@ -1,0 +1,497 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Pine Forums API",
+    "version": "1.0.0",
+    "description": "Polyglot REST & WebSocket API for Pine Forums (PHP 8.3 core API + Rust Axum real-time chat service behind Nginx gateway). All JSON responses use `{ \"data\": ... }` on success and `{ \"error\": \"...\" }` on failure. Authenticated routes use the `HttpOnly` `pine_session` cookie."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local Nginx Gateway (Docker Compose)"
+    }
+  ],
+  "tags": [
+    { "name": "Health", "description": "Service liveness and datastore checks" },
+    { "name": "Auth", "description": "Session cookie authentication (Argon2id/bcrypt + Redis)" },
+    { "name": "Users", "description": "Profiles, avatar studio config, and social follows" },
+    { "name": "Communities", "description": "Community CRUD, memberships, and moderation roles" },
+    { "name": "Posts", "description": "Paginated feeds, CRUD, atomic voting, polls, awards, crossposts, moderation, and OpenRouter AI summaries" },
+    { "name": "Comments", "description": "Nested comment threads, transactional voting, awards, and moderation" },
+    { "name": "Search", "description": "Cross-collection search across posts, communities, comments, and users" },
+    { "name": "Social", "description": "Saved posts/comments, hidden posts, and recent history" },
+    { "name": "Workspace", "description": "Custom feeds, drafts, notifications, direct messages, and achievements" },
+    { "name": "Chat (Rust)", "description": "Real-time chat REST & WebSocket (`/ws/chat`) service powered by Rust Axum + Redis Pub/Sub" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "pine_session"
+      }
+    },
+    "schemas": {
+      "ErrorEnvelope": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": { "type": "string" }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "username": { "type": "string" },
+          "displayName": { "type": "string" },
+          "initial": { "type": "string" },
+          "bio": { "type": "string" },
+          "karma": { "type": "integer" },
+          "postKarma": { "type": "integer" },
+          "commentKarma": { "type": "integer" },
+          "cakeDay": { "type": "string" },
+          "isOnline": { "type": "boolean" },
+          "followersCount": { "type": "integer" },
+          "isFollowed": { "type": "boolean" },
+          "goldEarned": { "type": "integer" }
+        }
+      },
+      "Community": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "displayName": { "type": "string" },
+          "description": { "type": "string" },
+          "memberCount": { "type": "integer" },
+          "category": { "type": "string" },
+          "flairs": { "type": "array", "items": { "type": "string" } },
+          "moderators": { "type": "array", "items": { "type": "string" } },
+          "rules": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "Post": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "communityName": { "type": "string" },
+          "authorId": { "type": "string" },
+          "authorUsername": { "type": "string" },
+          "postType": { "type": "string", "enum": ["text", "image", "link", "video", "poll"] },
+          "title": { "type": "string" },
+          "body": { "type": "string" },
+          "score": { "type": "integer" },
+          "userVote": { "type": "integer", "enum": [-1, 0, 1] },
+          "commentCount": { "type": "integer" },
+          "repostCount": { "type": "integer" },
+          "awardsCount": { "type": "integer" },
+          "createdAt": { "type": "string" },
+          "createdAtMs": { "type": "integer" },
+          "isPinned": { "type": "boolean" },
+          "isLocked": { "type": "boolean" }
+        }
+      },
+      "Comment": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "postId": { "type": "string" },
+          "parentId": { "type": ["string", "null"] },
+          "authorId": { "type": "string" },
+          "authorUsername": { "type": "string" },
+          "body": { "type": "string" },
+          "score": { "type": "integer" },
+          "userVote": { "type": "integer", "enum": [-1, 0, 1] },
+          "createdAtMs": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Check PHP API, MongoDB, and Redis health",
+        "responses": { "200": { "description": "Health payload" } }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Return currently authenticated user or null",
+        "responses": { "200": { "description": "User object or null" } }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Register a new account and set pine_session cookie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["username", "password"],
+                "properties": {
+                  "username": { "type": "string" },
+                  "displayName": { "type": "string" },
+                  "password": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Created user" }, "409": { "description": "Username taken" } }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Authenticate user and issue HttpOnly session cookie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["username", "password"],
+                "properties": {
+                  "username": { "type": "string" },
+                  "password": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Authenticated user" }, "401": { "description": "Invalid credentials" } }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Invalidate session in Redis and clear cookie",
+        "responses": { "200": { "description": "Logged out" } }
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "List users with live online presence",
+        "responses": { "200": { "description": "User list" } }
+      }
+    },
+    "/api/users/{user}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Fetch user profile by username or ID",
+        "parameters": [{ "name": "user", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "User profile" }, "404": { "description": "User not found" } }
+      }
+    },
+    "/api/users/me": {
+      "patch": {
+        "tags": ["Users"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Update current user profile, bio, avatar studio config, or banner",
+        "responses": { "200": { "description": "Updated user" } }
+      }
+    },
+    "/api/users/{username}/follow": {
+      "post": {
+        "tags": ["Users"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Toggle follow state for a user",
+        "parameters": [{ "name": "username", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated follow state" } }
+      }
+    },
+    "/api/social/{list}/{itemId}": {
+      "post": {
+        "tags": ["Social"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Toggle or record item in savedPosts, savedComments, hiddenPosts, recentPostIds, or recentCommunities",
+        "parameters": [
+          { "name": "list", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "itemId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Updated list of IDs" } }
+      }
+    },
+    "/api/communities": {
+      "get": {
+        "tags": ["Communities"],
+        "summary": "List communities (optional category filter)",
+        "parameters": [{ "name": "category", "in": "query", "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Community list" } }
+      },
+      "post": {
+        "tags": ["Communities"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Create a new community (transactional creator membership)",
+        "responses": { "201": { "description": "Created community" } }
+      }
+    },
+    "/api/communities/joined": {
+      "get": {
+        "tags": ["Communities"],
+        "summary": "List community names joined by current user",
+        "responses": { "200": { "description": "Array of community names" } }
+      }
+    },
+    "/api/communities/{name}": {
+      "get": {
+        "tags": ["Communities"],
+        "summary": "Get community details by name",
+        "parameters": [{ "name": "name", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Community object" }, "404": { "description": "Not found" } }
+      },
+      "patch": {
+        "tags": ["Communities"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Update community settings/rules/flairs (moderator/creator only)",
+        "parameters": [{ "name": "name", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated community" }, "403": { "description": "Forbidden" } }
+      }
+    },
+    "/api/communities/{name}/join": {
+      "post": {
+        "tags": ["Communities"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Join or leave a community transactionally",
+        "parameters": [{ "name": "name", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "{ joined, community }" } }
+      }
+    },
+    "/api/posts": {
+      "get": {
+        "tags": ["Posts"],
+        "summary": "Paginated feed query (Redis-cached for public requests)",
+        "parameters": [
+          { "name": "community", "in": "query", "schema": { "type": "string" } },
+          { "name": "author", "in": "query", "schema": { "type": "string" } },
+          { "name": "feed", "in": "query", "schema": { "type": "string" } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["best", "hot", "new", "top", "rising"] } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": { "200": { "description": "Paginated PostPage ({ items, page, limit, total, hasMore })" } }
+      },
+      "post": {
+        "tags": ["Posts"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Create a post (text, image, link, video, or poll)",
+        "responses": { "201": { "description": "Created post" } }
+      }
+    },
+    "/api/posts/{postId}": {
+      "get": {
+        "tags": ["Posts"],
+        "summary": "Fetch a single post by ID",
+        "parameters": [{ "name": "postId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Post object" }, "404": { "description": "Not found" } }
+      },
+      "patch": {
+        "tags": ["Posts"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Edit post (author only)",
+        "parameters": [{ "name": "postId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated post" }, "403": { "description": "Forbidden" } }
+      },
+      "delete": {
+        "tags": ["Posts"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Delete post and cascade comments/votes (author or moderator)",
+        "parameters": [{ "name": "postId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Deleted" }, "403": { "description": "Forbidden" } }
+      }
+    },
+    "/api/posts/{postId}/vote": {
+      "post": {
+        "tags": ["Posts"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Atomically cast or toggle upvote/downvote via MongoDB ACID transaction",
+        "parameters": [{ "name": "postId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "required": ["direction"], "properties": { "direction": { "type": "integer", "enum": [-1, 1] } } }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated post with userVote" } }
+      }
+    },
+    "/api/posts/{postId}/poll-vote": {
+      "post": {
+        "tags": ["Posts"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Cast or switch poll option vote transactionally",
+        "parameters": [{ "name": "postId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated post with pollOptions and userPollVoteId" } }
+      }
+    },
+    "/api/posts/{postId}/award": {
+      "post": {
+        "tags": ["Posts"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Give an award to a post",
+        "parameters": [{ "name": "postId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated post" } }
+      }
+    },
+    "/api/posts/{postId}/crosspost": {
+      "post": {
+        "tags": ["Posts"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Crosspost an existing post into another community",
+        "parameters": [{ "name": "postId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "201": { "description": "Created crosspost" } }
+      }
+    },
+    "/api/posts/{postId}/moderate": {
+      "post": {
+        "tags": ["Posts"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Moderate post (approve, remove, pin, lock) — moderator/creator only",
+        "parameters": [{ "name": "postId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated post" }, "403": { "description": "Forbidden" } }
+      }
+    },
+    "/api/posts/{postId}/summary": {
+      "post": {
+        "tags": ["Posts"],
+        "summary": "Generate or retrieve cached OpenRouter AI summary for a post",
+        "parameters": [{ "name": "postId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "{ tldr, keyPoints, sentiment }" } }
+      }
+    },
+    "/api/posts/{postId}/comments": {
+      "get": {
+        "tags": ["Comments"],
+        "summary": "List comments for a post with caller vote hydration",
+        "parameters": [{ "name": "postId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Array of comments" } }
+      },
+      "post": {
+        "tags": ["Comments"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Create a top-level or nested reply comment",
+        "parameters": [{ "name": "postId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "201": { "description": "Created comment" } }
+      }
+    },
+    "/api/comments/{commentId}": {
+      "patch": {
+        "tags": ["Comments"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Edit a comment (author only)",
+        "parameters": [{ "name": "commentId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated comment" } }
+      },
+      "delete": {
+        "tags": ["Comments"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Delete a comment (author or moderator)",
+        "parameters": [{ "name": "commentId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Deleted" } }
+      }
+    },
+    "/api/comments/{commentId}/vote": {
+      "post": {
+        "tags": ["Comments"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Atomically vote on a comment",
+        "parameters": [{ "name": "commentId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated comment" } }
+      }
+    },
+    "/api/comments/{commentId}/award": {
+      "post": {
+        "tags": ["Comments"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Award a comment",
+        "parameters": [{ "name": "commentId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated comment" } }
+      }
+    },
+    "/api/comments/{commentId}/moderate": {
+      "post": {
+        "tags": ["Comments"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Approve or remove a comment (moderator only)",
+        "parameters": [{ "name": "commentId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated comment" } }
+      }
+    },
+    "/api/search": {
+      "get": {
+        "tags": ["Search"],
+        "summary": "Search posts, communities, comments, and users",
+        "parameters": [
+          { "name": "q", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "type", "in": "query", "schema": { "type": "string", "enum": ["all", "posts", "communities", "media", "comments", "users"] } }
+        ],
+        "responses": { "200": { "description": "{ posts, communities, comments, users }" } }
+      }
+    },
+    "/api/workspace/{resource}": {
+      "get": {
+        "tags": ["Workspace"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "List workspace items (customFeeds, drafts, notifications, directMessages, achievements)",
+        "parameters": [{ "name": "resource", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Resource array" } }
+      },
+      "put": {
+        "tags": ["Workspace"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Create or upsert a workspace item (customFeeds, drafts)",
+        "parameters": [{ "name": "resource", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Saved item" } }
+      }
+    },
+    "/api/workspace/notifications/read": {
+      "post": {
+        "tags": ["Workspace"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Mark one or all notifications as read",
+        "responses": { "200": { "description": "Updated notifications" } }
+      }
+    },
+    "/api/workspace/messages": {
+      "post": {
+        "tags": ["Workspace"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Send a private direct message",
+        "responses": { "201": { "description": "Created direct message" } }
+      }
+    },
+    "/api/workspace/chats": {
+      "get": {
+        "tags": ["Chat (Rust)"],
+        "summary": "List chat conversations for authenticated user (proxied to Rust Axum)",
+        "responses": { "200": { "description": "Array of ChatConversation views" } }
+      }
+    },
+    "/api/workspace/chats/{chatId}/messages": {
+      "post": {
+        "tags": ["Chat (Rust)"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "Send a chat message via Rust Axum and broadcast over Redis Pub/Sub",
+        "parameters": [{ "name": "chatId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "201": { "description": "Updated ChatConversation view" } }
+      }
+    },
+    "/ws/chat": {
+      "get": {
+        "tags": ["Chat (Rust)"],
+        "security": [{ "cookieAuth": [] }],
+        "summary": "WebSocket upgrade for real-time chat.message, chat.typing, chat.read_receipt, and presence.update events",
+        "responses": { "101": { "description": "Switching Protocols (WebSocket)" } }
+      }
+    }
+  }
+}
