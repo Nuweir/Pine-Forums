@@ -8,14 +8,19 @@ use Pine\Config\Env;
 use Pine\Config\MongoConnection;
 use Pine\Config\RedisClient;
 use Pine\Controllers\AuthController;
+use Pine\Controllers\CommentController;
+use Pine\Controllers\CommunityController;
 use Pine\Controllers\PostSummaryController;
+use Pine\Controllers\SearchController;
 use Pine\Controllers\SocialController;
 use Pine\Controllers\UserController;
+use Pine\Controllers\WorkspaceController;
 use Pine\Http\AuthMiddleware;
 use Pine\Http\HttpException;
 use Pine\Http\Request;
 use Pine\Http\Response;
 use Pine\Http\Router;
+use Pine\Services\VoteService;
 
 Env::load(dirname(__DIR__, 3) . '/.env');
 
@@ -50,6 +55,38 @@ $router->post('/api/social/:list/:itemId', [$socialController, 'toggle']);
 
 $postSummaryController = new PostSummaryController();
 $router->post('/api/posts/:postId/summary', [$postSummaryController, 'summarize']);
+
+$mongoClient = MongoConnection::client();
+$mongoDb = MongoConnection::db();
+$voteService = new VoteService($mongoClient, $mongoDb);
+
+$communityController = new CommunityController($mongoClient, $mongoDb);
+$router->get('/api/communities', [$communityController, 'index']);
+$router->get('/api/communities/joined', [$communityController, 'joined']);
+$router->post('/api/communities', [$communityController, 'create']);
+$router->get('/api/communities/:name', [$communityController, 'show']);
+$router->patch('/api/communities/:name', [$communityController, 'update']);
+$router->post('/api/communities/:name/join', [$communityController, 'toggleJoin']);
+
+$commentController = new CommentController($voteService);
+$router->get('/api/posts/:postId/comments', [$commentController, 'list']);
+$router->post('/api/posts/:postId/comments', [$commentController, 'create']);
+$router->patch('/api/comments/:commentId', [$commentController, 'update']);
+$router->delete('/api/comments/:commentId', [$commentController, 'delete']);
+$router->post('/api/comments/:commentId/vote', [$commentController, 'vote']);
+$router->post('/api/comments/:commentId/award', [$commentController, 'award']);
+$router->post('/api/comments/:commentId/moderate', [$commentController, 'moderate']);
+
+$searchController = new SearchController();
+$router->get('/api/search', [$searchController, 'search']);
+
+$workspaceController = new WorkspaceController();
+$router->post('/api/workspace/notifications/read', [$workspaceController, 'markNotificationsRead']);
+$router->post('/api/workspace/messages', [$workspaceController, 'sendMessage']);
+$router->get('/api/workspace/:resource', [$workspaceController, 'list']);
+$router->put('/api/workspace/:resource', [$workspaceController, 'upsert']);
+$router->put('/api/workspace/:resource/:itemId', [$workspaceController, 'upsert']);
+$router->delete('/api/workspace/:resource/:itemId', [$workspaceController, 'delete']);
 
 try {
     $request = AuthMiddleware::authenticate(Request::fromGlobals());
