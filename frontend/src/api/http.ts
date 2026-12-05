@@ -13,7 +13,7 @@ type Envelope<T> = { data: T; error?: string };
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-  const response = await fetch(`/api${path}`, { ...init, headers });
+  const response = await fetch(`/api${path}`, { credentials: 'include', ...init, headers });
   const payload = await response.json().catch(() => ({})) as Partial<Envelope<T>>;
   if (!response.ok) throw new ApiError(payload.error ?? `Request failed (${response.status})`, response.status);
   return payload.data as T;

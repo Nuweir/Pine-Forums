@@ -16,5 +16,9 @@ export const workspaceApi = {
   directMessages: () => get<DirectMessageItem[]>('/workspace/directMessages'),
   sendDirectMessage: (toUsername: string, subject: string, body: string) => post<DirectMessageItem>('/workspace/messages', { toUsername, subject, body }),
   chats: () => get<ChatConversation[]>('/workspace/chats'),
-  sendChatMessage: (chatId: string, text: string) => post<ChatConversation>(`/workspace/chats/${encodeURIComponent(chatId)}/messages`, { text }),
+  sendChatMessage: (chatId: string, text: string, recipientUsername?: string) =>
+    post<ChatConversation>(`/workspace/chats/${encodeURIComponent(chatId)}/messages`, {
+      text,
+      ...(recipientUsername ? { recipientUsername } : {}),
+    }),
 };

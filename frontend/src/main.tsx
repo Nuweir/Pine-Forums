@@ -5,8 +5,14 @@ import '@fontsource-variable/jetbrains-mono';
 import './index.css';
 import App from './App';
 
+export function isMockingEnabled(): boolean {
+  if (import.meta.env.VITE_USE_MOCKS === 'true') return true;
+  if (import.meta.env.VITE_USE_MOCKS === 'false') return false;
+  return Boolean(import.meta.env.DEV);
+}
+
 export async function startMocking(): Promise<void> {
-  if (import.meta.env.VITE_USE_MOCKS === 'false') return;
+  if (!isMockingEnabled()) return;
   const { worker } = await import('./mocks/browser');
   await worker.start();
 }

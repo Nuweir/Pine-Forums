@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   authApi,
   commentsApi,
@@ -8,6 +8,7 @@ import {
   usersApi,
   workspaceApi,
 } from '../api';
+import { ChatSocketClient, type ChatServerEvent } from '../api/chatSocket';
 import type {
   AchievementItem,
   ChatConversation,
@@ -1163,10 +1164,91 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setDirectMessages((prev) => prev.map((m) => (m.id === id ? { ...m, read: true } : m)));
   };
 
+  const chatSocketRef = useRef<ChatSocketClient | null>(null);
+  const activeChatIdRef = useRef<string | null>(activeChatId);
+  const chatOpenRef = useRef<boolean>(chatOpen);
+
+  useEffect(() => {
+    activeChatIdRef.current = activeChatId;
+    chatOpenRef.current = chatOpen;
+    if (chatOpen && activeChatId) {
+      chatSocketRef.current?.sendRead(activeChatId);
+    }
+  }, [activeChatId, chatOpen]);
+
+  // Connect live /ws/chat WebSocket when authenticated against the real backend
+  useEffect(() => {
+    const mocksOn =
+      import.meta.env.VITE_USE_MOCKS === 'true' ||
+      (import.meta.env.DEV && import.meta.env.VITE_USE_MOCKS !== 'false');
+
+    if (mocksOn || !currentUser) {
+      chatSocketRef.current?.disconnect();
+      chatSocketRef.current = null;
+      return;
+    }
+
+    const handleEvent = (event: ChatServerEvent) => {
+      if (event.type === 'chat.message') {
+        const isViewing =
+          chatOpenRef.current && activeChatIdRef.current === event.conversationId;
+        setChatConversations((prev) =>
+          prev.map((conv) => {
+            if (conv.id !== event.conversationId) return conv;
+            if (conv.messages.some((m) => m.id === event.message.id)) return conv;
+            return {
+              ...conv,
+              lastMessage: event.message.text,
+              lastTime: 'now',
+              unreadCount:
+                isViewing || event.message.senderUsername === currentUser.username
+                  ? conv.unreadCount
+                  : conv.unreadCount + 1,
+              messages: [...conv.messages, event.message],
+            };
+          })
+        );
+      } else if (event.type === 'presence.update') {
+        setChatConversations((prev) =>
+          prev.map((conv) =>
+            !conv.isGroup &&
+            conv.participantUsername.toLowerCase() === event.username.toLowerCase()
+              ? { ...conv, isOnline: event.isOnline }
+              : conv
+          )
+        );
+        setUsers((prev) =>
+          prev.map((u) =>
+            u.username.toLowerCase() === event.username.toLowerCase()
+              ? { ...u, isOnline: event.isOnline }
+              : u
+          )
+        );
+      }
+    };
+
+    const socket = new ChatSocketClient(handleEvent);
+    chatSocketRef.current = socket;
+    socket.connect();
+
+    return () => {
+      socket.disconnect();
+      if (chatSocketRef.current === socket) {
+        chatSocketRef.current = null;
+      }
+    };
+  }, [currentUser]);
+
   const sendChatMessage = async (conversationId: string, text: string) => {
     if (!currentUser || !text.trim()) return;
+    const conv = chatConversations.find((c) => c.id === conversationId);
+    const recipientUsername = conv && !conv.isGroup ? conv.participantUsername : undefined;
     try {
-      const updated = await workspaceApi.sendChatMessage(conversationId, text.trim());
+      const updated = await workspaceApi.sendChatMessage(
+        conversationId,
+        text.trim(),
+        recipientUsername
+      );
       setChatConversations((prev) => prev.map((c) => (c.id === conversationId ? updated : c)));
     } catch (err) {
       showToast(getErrorMessage(err, 'Failed to send chat message'));
