@@ -1,48 +1,15 @@
 mod auth;
+mod chats;
+mod error;
+mod models;
+mod presence;
+mod routes;
+mod state;
+mod ws;
 
-use axum::{routing::get, Json, Router};
-use serde_json::{json, Value};
-use std::env;
+use state::{AppConfig, AppState};
 use std::net::SocketAddr;
 use tracing_subscriber::EnvFilter;
-
-#[allow(dead_code)]
-#[derive(Clone)]
-struct AppConfig {
-    mongodb_uri: String,
-    mongodb_db: String,
-    redis_url: String,
-    app_secret: String,
-    port: u16,
-}
-
-impl AppConfig {
-    fn from_env() -> Self {
-        let port = env::var("PORT")
-            .ok()
-            .and_then(|v| v.parse::<u16>().ok())
-            .unwrap_or(4000);
-
-        Self {
-            mongodb_uri: env::var("MONGODB_URI")
-                .unwrap_or_else(|_| "mongodb://mongo:27017/?replicaSet=rs0".to_string()),
-            mongodb_db: env::var("MONGODB_DB").unwrap_or_else(|_| "pine_forums".to_string()),
-            redis_url: env::var("REDIS_URL")
-                .unwrap_or_else(|_| "redis://redis:6379".to_string()),
-            app_secret: env::var("APP_SECRET").unwrap_or_default(),
-            port,
-        }
-    }
-}
-
-async fn health() -> Json<Value> {
-    Json(json!({
-        "data": {
-            "service": "rust-chat",
-            "status": "ok"
-        }
-    }))
-}
 
 #[tokio::main]
 async fn main() {
@@ -53,16 +20,21 @@ async fn main() {
         .init();
 
     let config = AppConfig::from_env();
+    if config.app_secret.is_empty() {
+        // An empty secret would let anyone forge a valid session cookie.
+        panic!("APP_SECRET is not set; refusing to start");
+    }
     let addr = SocketAddr::from(([0, 0, 0, 0], config.port));
+    let db_name = config.mongodb_db.clone();
 
-    let app = Router::new().route("/api/workspace/chats/health", get(health));
+    let state = AppState::connect(config)
+        .await
+        .expect("failed to connect to Redis / MongoDB");
 
-    tracing::info!(
-        "rust-chat listening on {} (db={}, redis={})",
-        addr,
-        config.mongodb_db,
-        config.redis_url
-    );
+    let app = routes::router().with_state(state);
+
+    // Note: we do not log the Redis/Mongo URLs because they can contain passwords.
+    tracing::info!("rust-chat listening on {addr} (db={db_name})");
 
     let listener = tokio::net::TcpListener::bind(addr)
         .await

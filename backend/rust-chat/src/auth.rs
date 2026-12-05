@@ -1,9 +1,17 @@
+use axum::http::{header, HeaderMap};
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
 use hmac::{Hmac, Mac};
+use redis::AsyncCommands;
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
 use std::fmt;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use crate::error::ApiError;
+use crate::state::AppState;
+
+pub const COOKIE_NAME: &str = "pine_session";
 
 type HmacSha256 = Hmac<Sha256>;
 
@@ -90,6 +98,79 @@ pub fn verify_session_token(
     }
 
     Ok(claims)
+}
+
+/// The logged-in user, as far as the rest of the service is concerned.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuthUser {
+    pub user_id: String,
+    pub username: String,
+    pub sid: String,
+}
+
+/// What PHP stores in Redis under `session:{sid}` (a JSON string).
+#[derive(Debug, Deserialize)]
+struct StoredSession {
+    #[serde(rename = "userId")]
+    user_id: Option<String>,
+    username: Option<String>,
+}
+
+pub fn session_key(sid: &str) -> String {
+    format!("session:{sid}")
+}
+
+/// Pure logic (no Redis, easy to test): combine the verified token claims
+/// with the raw JSON found in Redis. Returns None if the session is
+/// missing/empty/invalid. Mirrors PHP's AuthMiddleware::authenticate.
+fn resolve_user(claims: &SessionClaims, raw_session: Option<String>) -> Option<AuthUser> {
+    let raw = raw_session.filter(|r| !r.is_empty())?;
+    let stored: StoredSession = serde_json::from_str(&raw).ok()?;
+    Some(AuthUser {
+        user_id: stored.user_id.unwrap_or_else(|| claims.sub.clone()),
+        username: stored.username.unwrap_or_else(|| claims.usr.clone()),
+        sid: claims.sid.clone(),
+    })
+}
+
+fn now_secs() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+/// Works out who is calling. `Ok(None)` means "not logged in" (no cookie,
+/// bad signature, expired, or logged out). `Err` means *we* failed (Redis).
+pub async fn authenticate(
+    state: &AppState,
+    headers: &HeaderMap,
+) -> Result<Option<AuthUser>, ApiError> {
+    let Some(cookie_header) = headers.get(header::COOKIE).and_then(|v| v.to_str().ok()) else {
+        return Ok(None);
+    };
+    let Some(token) = extract_cookie(cookie_header, COOKIE_NAME) else {
+        return Ok(None);
+    };
+    let Ok(claims) = verify_session_token(&token, &state.config.app_secret, now_secs()) else {
+        return Ok(None);
+    };
+
+    // Revocation check: logout deletes this key, which kills the session.
+    let mut redis = state.redis.clone();
+    let raw: Option<String> = redis
+        .get(session_key(&claims.sid))
+        .await
+        .map_err(|e| ApiError::Internal(format!("redis GET session failed: {e}")))?;
+
+    Ok(resolve_user(&claims, raw))
+}
+
+/// Like `authenticate`, but "not logged in" becomes a 401 error.
+pub async fn require_auth(state: &AppState, headers: &HeaderMap) -> Result<AuthUser, ApiError> {
+    authenticate(state, headers)
+        .await?
+        .ok_or(ApiError::Unauthorized)
 }
 
 #[cfg(test)]
@@ -209,5 +290,39 @@ mod tests {
         );
         assert_eq!(extract_cookie(header, "missing"), None);
         assert_eq!(extract_cookie("", "pine_session"), None);
+    }
+
+    #[test]
+    fn resolve_user_uses_redis_values_and_falls_back_to_claims() {
+        let claims = SessionClaims {
+            sid: "sid-1".into(),
+            sub: "u-claims".into(),
+            usr: "claims_name".into(),
+            exp: 2_000_000_000,
+        };
+
+        let full = r#"{"userId":"u-redis","username":"redis_name","issuedAt":1}"#;
+        let user = resolve_user(&claims, Some(full.to_string())).unwrap();
+        assert_eq!(user.user_id, "u-redis");
+        assert_eq!(user.username, "redis_name");
+        assert_eq!(user.sid, "sid-1");
+
+        let partial = r#"{"issuedAt":1}"#;
+        let user = resolve_user(&claims, Some(partial.to_string())).unwrap();
+        assert_eq!(user.user_id, "u-claims");
+        assert_eq!(user.username, "claims_name");
+    }
+
+    #[test]
+    fn resolve_user_rejects_missing_or_broken_sessions() {
+        let claims = SessionClaims {
+            sid: "sid-2".into(),
+            sub: "u".into(),
+            usr: "n".into(),
+            exp: 2_000_000_000,
+        };
+        assert_eq!(resolve_user(&claims, None), None);
+        assert_eq!(resolve_user(&claims, Some(String::new())), None);
+        assert_eq!(resolve_user(&claims, Some("not json".into())), None);
     }
 }
