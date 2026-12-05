@@ -26,9 +26,10 @@ async function getModel(): Promise<NsfwModel | null> {
           tf.env().set('PROD', true);
         }
         const nsfwjs = await import('nsfwjs');
-        // Default MobileNetV2 quantized model (~2.5 MB, fast <40ms inference)
-        return await nsfwjs.load();
-      } catch {
+        // Load locally hosted quantized MobileNetV2 (~2.6 MB, zero Buffer/CDN issues)
+        return await nsfwjs.load('/models/mobilenet_v2/');
+      } catch (err) {
+        console.warn('[nsfwDetector] Failed to load NSFWJS model:', err);
         return null;
       }
     })();
@@ -45,8 +46,8 @@ function evaluatePredictions(predictions: PredictionType[]): NsfwScanResult {
   const porn = byClass.Porn ?? 0;
   const hentai = byClass.Hentai ?? 0;
   const sexy = byClass.Sexy ?? 0;
-  const explicitScore = Math.max(porn + hentai, sexy * 0.85);
-  const isExplicit = porn + hentai >= 0.55 || sexy >= 0.80;
+  const explicitScore = Math.max(porn + hentai, sexy);
+  const isExplicit = porn + hentai >= 0.40 || sexy >= 0.55;
 
   const top = predictions[0] ?? { className: 'Neutral', probability: 1 };
   return {
@@ -109,7 +110,8 @@ export async function classifyImageUrl(url: string): Promise<NsfwScanResult | nu
         const result = evaluatePredictions(predictions);
         resultCache.set(trimmed, result);
         resolve(result);
-      } catch {
+      } catch (err) {
+        console.warn('[nsfwDetector] Classification failed (possible CORS restriction):', err);
         resolve(null);
       }
     };

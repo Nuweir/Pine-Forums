@@ -33,24 +33,29 @@ export const CreatePostModal: React.FC = () => {
   const [isSpoiler, setIsSpoiler] = useState(false);
   const [isOc, setIsOc] = useState(false);
   const [mlScanStatus, setMlScanStatus] = useState<'idle' | 'scanning' | 'flagged' | 'safe'>('idle');
+  const [mlScanDetail, setMlScanDetail] = useState<string>('');
 
   useEffect(() => {
     const trimmed = imageUrl.trim();
     if (postType !== 'image' || !trimmed) {
       setMlScanStatus('idle');
+      setMlScanDetail('');
       return;
     }
 
     let cancelled = false;
     const timer = window.setTimeout(() => {
       setMlScanStatus('scanning');
+      setMlScanDetail('');
       void classifyImageUrl(trimmed).then((res) => {
         if (cancelled) return;
         if (res?.isExplicit) {
           setIsNsfw(true);
           setMlScanStatus('flagged');
+          setMlScanDetail(`${res.topClass} ${Math.round(res.confidence * 100)}%`);
         } else if (res) {
           setMlScanStatus('safe');
+          setMlScanDetail(`${res.topClass} ${Math.round(res.confidence * 100)}%`);
         } else {
           setMlScanStatus('idle');
         }
@@ -384,8 +389,8 @@ export const CreatePostModal: React.FC = () => {
                   }
                 >
                   {mlScanStatus === 'scanning' && 'Scanning image with on-device ML...'}
-                  {mlScanStatus === 'flagged' && 'Sensitive content detected — NSFW (18+) tag enabled automatically.'}
-                  {mlScanStatus === 'safe' && 'On-device ML check passed (no explicit content detected).'}
+                  {mlScanStatus === 'flagged' && `Sensitive content detected (${mlScanDetail}) — NSFW (18+) tag enabled automatically.`}
+                  {mlScanStatus === 'safe' && `On-device ML check passed (${mlScanDetail}).`}
                 </div>
               )}
               {imageUrl && (
