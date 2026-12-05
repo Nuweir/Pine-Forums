@@ -1,15 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
+import { APPLE_BACKDROP_TRANSITION, APPLE_SPRINGS } from '../../utils/appleMotion';
 import { CloseIcon } from '../icons/PineIcons';
-
-gsap.registerPlugin(useGSAP);
 
 export const ImageLightboxModal: React.FC = () => {
   const { lightboxImage, setLightboxImage } = useApp();
-  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!lightboxImage) return;
@@ -20,33 +17,28 @@ export const ImageLightboxModal: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [lightboxImage, setLightboxImage]);
 
-  useGSAP(
-    () => {
-      if (!lightboxImage || !contentRef.current) return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      gsap.from(contentRef.current, {
-        scale: 0.94,
-        opacity: 0,
-        duration: 0.22,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-      });
-    },
-    { dependencies: [lightboxImage] }
-  );
-
-  if (!lightboxImage) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="fixed inset-0 bg-black/80 backdrop-blur-xs"
-        onClick={() => setLightboxImage(null)}
-      />
-      <div
-        ref={contentRef}
-        className="relative z-10 max-w-4xl w-full flex flex-col items-center"
-      >
+    <AnimatePresence>
+      {lightboxImage && (
+        <motion.div
+          key="lightbox-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={APPLE_BACKDROP_TRANSITION}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setLightboxImage(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
+        >
+          <motion.div
+            key="lightbox-content"
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
+            transition={APPLE_SPRINGS.sheet}
+            className="relative z-10 max-w-4xl w-full flex flex-col items-center"
+          >
         <button
           type="button"
           onClick={() => setLightboxImage(null)}
@@ -74,7 +66,9 @@ export const ImageLightboxModal: React.FC = () => {
             View Discussion →
           </Link>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

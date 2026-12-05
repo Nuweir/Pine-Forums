@@ -1,10 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
-
-gsap.registerPlugin(useGSAP);
+import { APPLE_POPOVER_VARIANTS, APPLE_SPRINGS } from '../../utils/appleMotion';
 import type { Post } from '../../types';
 import { formatCount } from '../../utils/format';
 import {
@@ -85,22 +83,10 @@ export const PostCard: React.FC<PostCardProps> = ({
   const [hoverComm, setHoverComm] = useState(false);
 
   const menuRef = useRef<HTMLDivElement>(null);
-  const votePillRef = useRef<HTMLDivElement>(null);
-  const { contextSafe } = useGSAP({ scope: votePillRef });
 
-  const handleVote = contextSafe((dir: 1 | -1) => {
+  const handleVote = (dir: 1 | -1) => {
     votePost(post.id, dir);
-    if (
-      votePillRef.current &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      gsap.fromTo(
-        votePillRef.current,
-        { scale: 1 },
-        { scale: 1.08, duration: 0.11, yoyo: true, repeat: 1, ease: 'power2.out' }
-      );
-    }
-  });
+  };
 
   const community = communities.find((c) => c.name === post.communityName);
   const isJoined = joinedCommunities.includes(post.communityName);
@@ -199,7 +185,7 @@ export const PostCard: React.FC<PostCardProps> = ({
 
   return (
     <article
-      className="post-card-item px-4 py-4 border-b transition-colors"
+      className="post-card-item px-4 py-4 border-b"
       style={{ borderColor: 'var(--border-hairline)' }}
     >
       {/* Pinned Indicator */}
@@ -349,8 +335,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             <button
               type="button"
               onClick={() => toggleJoinCommunity(post.communityName)}
-              className="h-6 px-3 rounded-full text-[11px] font-semibold text-white transition-opacity hover:opacity-90 cursor-pointer"
-              style={{ backgroundColor: 'var(--accent-primary)' }}
+              className="aqua-btn-primary h-6 px-3 rounded-full text-[11px] font-semibold cursor-pointer"
             >
               Join
             </button>
@@ -368,14 +353,17 @@ export const PostCard: React.FC<PostCardProps> = ({
               <OverflowHorizontalIcon size={16} />
             </button>
 
-            {menuOpen && (
-              <div
-                className="absolute right-0 mt-1 w-52 rounded-xl border shadow-xl py-1.5 z-30 text-[12px]"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-hairline)',
-                }}
-              >
+            <AnimatePresence>
+              {menuOpen && (
+                <motion.div
+                  key="post-overflow-menu"
+                  variants={APPLE_POPOVER_VARIANTS}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  style={{ transformOrigin: 'top right' }}
+                  className="aqua-popover absolute right-0 mt-1 w-52 rounded-xl py-1.5 z-30 text-[12px]"
+                >
                 <button
                   type="button"
                   onClick={() => {
@@ -513,8 +501,9 @@ export const PostCard: React.FC<PostCardProps> = ({
                     </button>
                   </div>
                 )}
-              </div>
-            )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>
@@ -714,7 +703,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => votePollPost(post.id, opt.id)}
-                  className="relative w-full text-left rounded-xl border p-2.5 overflow-hidden transition-colors cursor-pointer"
+                  className="relative w-full text-left rounded-xl border p-2.5 overflow-hidden cursor-pointer"
                   style={{
                     borderColor: isSelected ? 'var(--accent-primary)' : 'var(--border-hairline)',
                     backgroundColor: 'var(--bg-canvas)',
@@ -885,118 +874,110 @@ export const PostCard: React.FC<PostCardProps> = ({
       <div className="flex flex-wrap items-center gap-2 pt-0.5">
         {/* Vote Pill (min-w-[96px] h-[32px]) */}
         <div
-          ref={votePillRef}
-          className="inline-flex items-center justify-between min-w-[96px] h-8 px-2.5 rounded-full border text-[11px] font-bold select-none"
-          style={votePillStyle()}
+          className={`inline-flex items-center justify-between min-w-[96px] h-8 px-2.5 rounded-full border text-[11px] font-bold select-none ${
+            post.userVote === 0 ? 'aqua-action-pill' : ''
+          }`}
+          style={post.userVote !== 0 ? votePillStyle() : undefined}
         >
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.84 }}
+            transition={APPLE_SPRINGS.bouncy}
             onClick={() => handleVote(1)}
             aria-label="Upvote"
-            className="h-full pr-1.5 flex items-center justify-center hover:opacity-75 transition-transform duration-150 active:scale-90 cursor-pointer"
+            className="h-full pr-1.5 flex items-center justify-center hover:opacity-75 cursor-pointer"
           >
             <UpvoteIcon size={12} filled={post.userVote === 1} />
-          </button>
+          </motion.button>
           <span className="px-1 tabular-nums">{formatCount(post.score)}</span>
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.84 }}
+            transition={APPLE_SPRINGS.bouncy}
             onClick={() => handleVote(-1)}
             aria-label="Downvote"
-            className="h-full pl-1.5 flex items-center justify-center hover:opacity-75 transition-transform duration-150 active:scale-90 cursor-pointer"
+            className="h-full pl-1.5 flex items-center justify-center hover:opacity-75 cursor-pointer"
           >
             <DownvoteIcon size={12} filled={post.userVote === -1} />
-          </button>
+          </motion.button>
         </div>
 
         {/* Comments Pill (min-w-[76px] h-[32px]) */}
         <Link
           to={postUrl}
           onClick={() => recordRecentPost(post.id)}
-          className="inline-flex items-center justify-center gap-2 min-w-[76px] h-8 px-3 rounded-full border text-[10px] font-normal transition-all duration-150 hover:opacity-80 active:scale-[0.98]"
-          style={{
-            backgroundColor: 'var(--bg-action-pill)',
-            borderColor: 'var(--border-action-pill)',
-            color: 'var(--text-secondary)',
-          }}
+          className="aqua-action-pill inline-flex items-center justify-center gap-2 min-w-[76px] h-8 px-3 rounded-full text-[11px] font-medium transition-transform duration-150 active:scale-[0.95]"
         >
           <CommentIcon size={14} />
           <span className="tabular-nums">{formatCount(post.commentCount)}</span>
         </Link>
 
         {/* Award Pill */}
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.92 }}
+          transition={APPLE_SPRINGS.snappy}
           onClick={() =>
             setAwardTarget({ kind: 'post', id: post.id, title: post.title })
           }
           title="Give Award"
           aria-label="Give Award"
-          className="hidden sm:inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border text-[10px] font-normal transition-all duration-150 hover:opacity-80 active:scale-[0.98] cursor-pointer"
-          style={{
-            backgroundColor: 'var(--bg-action-pill)',
-            borderColor: 'var(--border-action-pill)',
-            color: 'var(--text-secondary)',
-          }}
+          className="aqua-action-pill hidden sm:inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-medium cursor-pointer"
         >
           <AwardIcon size={13} />
           {(post.awardsCount ?? 0) > 0 && (
             <span className="tabular-nums">{post.awardsCount}</span>
           )}
-        </button>
+        </motion.button>
 
         {/* Repost / Crosspost Pill */}
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.92 }}
+          transition={APPLE_SPRINGS.snappy}
           onClick={() => setCrosspostTarget(post)}
           title="Repost to community"
           aria-label="Repost"
-          className="hidden sm:inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border text-[10px] font-normal transition-all duration-150 hover:opacity-80 active:scale-[0.98] cursor-pointer"
-          style={{
-            backgroundColor: 'var(--bg-action-pill)',
-            borderColor: 'var(--border-action-pill)',
-            color: 'var(--text-secondary)',
-          }}
+          className="aqua-action-pill hidden sm:inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-medium cursor-pointer"
         >
           <RepostIcon size={13} />
           {(post.repostCount ?? 0) > 0 && (
             <span className="tabular-nums">{post.repostCount}</span>
           )}
-        </button>
+        </motion.button>
 
         {/* Share Pill (min-w-[72px] h-[32px]) */}
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.92 }}
+          transition={APPLE_SPRINGS.snappy}
           onClick={handleShare}
-          className="inline-flex items-center justify-center gap-1.5 min-w-[72px] h-8 px-3 rounded-full border text-[10px] font-normal transition-all duration-150 hover:opacity-80 active:scale-[0.98] cursor-pointer"
-          style={{
-            backgroundColor: 'var(--bg-action-pill)',
-            borderColor: 'var(--border-action-pill)',
-            color: 'var(--text-secondary)',
-          }}
+          className="aqua-action-pill inline-flex items-center justify-center gap-1.5 min-w-[72px] h-8 px-3 rounded-full text-[11px] font-medium cursor-pointer"
         >
           <ShareIcon size={12} />
           <span>Share</span>
-        </button>
+        </motion.button>
 
         {/* AI Summary Pill (min-w-[104px] h-[32px]) */}
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.93 }}
+          transition={APPLE_SPRINGS.snappy}
           onClick={() => setAiOpen((o) => !o)}
-          className="inline-flex items-center justify-center gap-1.5 sm:min-w-[104px] h-8 px-3 rounded-full border text-[11px] font-medium transition-all duration-150 hover:opacity-85 active:scale-[0.98] cursor-pointer"
-          style={{
-            backgroundColor: aiOpen ? 'var(--accent-tint)' : 'var(--ai-bg)',
-            borderColor: aiOpen ? 'var(--ai-secondary)' : 'var(--ai-border)',
-            color: 'var(--ai-secondary)',
-          }}
+          className={`inline-flex items-center justify-center gap-1.5 sm:min-w-[104px] h-8 px-3 rounded-full text-[11px] font-semibold cursor-pointer ${
+            aiOpen ? 'aqua-btn-primary' : 'aqua-pill-ai'
+          }`}
         >
           <SparkleAIIcon size={12} />
           <span className="hidden sm:inline">AI Summary</span>
           <span className="sm:hidden">AI</span>
-        </button>
+        </motion.button>
       </div>
 
       {/* Expandable AI Summary Panel */}
-      {aiOpen && <AISummaryPanel post={post} onClose={() => setAiOpen(false)} />}
+      <AnimatePresence>
+        {aiOpen && <AISummaryPanel key={`ai-${post.id}`} post={post} onClose={() => setAiOpen(false)} />}
+      </AnimatePresence>
     </article>
   );
 };

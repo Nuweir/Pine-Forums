@@ -23,9 +23,11 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 *.local
+*.bkp
+.$*.bkp
 
-# Alternative UI prototype
-supplementary material/alt ui design choice
+# Supplementary material & alternative UI prototypes
+supplementary material/
 
 # Backend dependencies & build outputs
 backend/php-api/vendor/

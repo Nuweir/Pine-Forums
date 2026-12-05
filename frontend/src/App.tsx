@@ -1,6 +1,8 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AppProvider, useApp } from './context/AppContext';
+import { APPLE_SPRINGS } from './utils/appleMotion';
 import { TopNav } from './components/layout/TopNav';
 import { LeftSidebar } from './components/layout/LeftSidebar';
 import { RightSidebar } from './components/layout/RightSidebar';
@@ -12,6 +14,7 @@ import { CreateCustomFeedModal } from './components/modals/CreateCustomFeedModal
 import { ImageLightboxModal } from './components/modals/ImageLightboxModal';
 import { ChatDrawer } from './components/modals/ChatDrawer';
 import { ActionModals } from './components/modals/ActionModals';
+import { Toast } from './components/ui/Toast';
 import { FeedPage } from './pages/FeedPage';
 import { CommunityPage } from './pages/CommunityPage';
 import { PostDetailPage } from './pages/PostDetailPage';
@@ -74,30 +77,35 @@ const AppShell: React.FC = () => {
       <ChatDrawer />
       <ActionModals />
 
-      {toastMessage && (
-        <div
-          role="status"
-          className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full border shadow-lg text-[12px] font-semibold"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--accent-primary)',
-            color: 'var(--text-primary)',
-          }}
-        >
-          {toastMessage}
-        </div>
-      )}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            key={toastMessage}
+            initial={{ opacity: 0, y: 14, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.97, transition: { duration: 0.13 } }}
+            transition={APPLE_SPRINGS.sheet}
+            className="fixed bottom-20 md:bottom-6 right-5 z-[100] pointer-events-none"
+          >
+            <div className="pointer-events-auto">
+              <Toast message={toastMessage} tone="info" />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
 
 export function App() {
   return (
-    <BrowserRouter>
-      <AppProvider>
-        <AppShell />
-      </AppProvider>
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <AppProvider>
+          <AppShell />
+        </AppProvider>
+      </BrowserRouter>
+    </MotionConfig>
   );
 }
 

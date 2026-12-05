@@ -1,12 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
 import type { PostType } from '../../types';
+import { APPLE_BACKDROP_TRANSITION, APPLE_SHEET_VARIANTS } from '../../utils/appleMotion';
 import { CloseIcon, ExternalLinkIcon } from '../icons/PineIcons';
-
-gsap.registerPlugin(useGSAP);
 
 export const CreatePostModal: React.FC = () => {
   const {
@@ -19,23 +17,6 @@ export const CreatePostModal: React.FC = () => {
     drafts,
   } = useApp();
   const navigate = useNavigate();
-  const dialogRef = useRef<HTMLDivElement>(null);
-
-  useGSAP(
-    () => {
-      if (!createPostModalOpen || !dialogRef.current) return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      gsap.from(dialogRef.current, {
-        scale: 0.96,
-        y: 8,
-        opacity: 0,
-        duration: 0.2,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-      });
-    },
-    { dependencies: [createPostModalOpen] }
-  );
 
   const [selectedCommunityOverride, setSelectedCommunityOverride] = useState<string | null>(null);
   const communityName =
@@ -49,8 +30,6 @@ export const CreatePostModal: React.FC = () => {
   const [isNsfw, setIsNsfw] = useState(false);
   const [isSpoiler, setIsSpoiler] = useState(false);
   const [isOc, setIsOc] = useState(false);
-
-  if (!createPostModalOpen) return null;
 
   const selectedCommunity = communities.find((c) => c.name === communityName);
 
@@ -85,19 +64,27 @@ export const CreatePostModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
-        onClick={() => setCreatePostModalOpen(false)}
-      />
-      <div
-        ref={dialogRef}
-        className="relative w-full max-w-xl rounded-2xl border p-6 shadow-xl z-10 max-h-[90vh] overflow-y-auto"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-hairline)',
-        }}
-      >
+    <AnimatePresence>
+      {createPostModalOpen && (
+        <motion.div
+          key="create-post-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={APPLE_BACKDROP_TRANSITION}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setCreatePostModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[3px]"
+        >
+          <motion.div
+            key="create-post-dialog"
+            variants={APPLE_SHEET_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="aqua-dialog relative w-full max-w-xl rounded-2xl p-6 z-10 max-h-[90vh] overflow-y-auto"
+          >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <h2 className="font-serif-display text-xl font-bold">Create post</h2>
@@ -392,7 +379,9 @@ export const CreatePostModal: React.FC = () => {
             </button>
           </div>
         </form>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

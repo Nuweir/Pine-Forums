@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
 import { UserAvatar } from '../avatar/UserAvatar';
+import { APPLE_POPOVER_VARIANTS, APPLE_SPRINGS } from '../../utils/appleMotion';
 import {
   BellIcon,
   ChatIcon,
@@ -173,13 +175,7 @@ export const TopNav: React.FC = () => {
   };
 
   return (
-    <header
-      className="sticky top-0 z-40 border-b transition-colors"
-      style={{
-        backgroundColor: 'var(--bg-top-nav)',
-        borderColor: 'var(--border-search)',
-      }}
-    >
+    <header className="sticky top-0 z-40 aqua-pinstripes">
       {/* Desktop Header (64px) */}
       <div className="hidden md:flex h-16 items-center justify-between px-4 gap-4">
         {/* Left: Brand */}
@@ -201,13 +197,7 @@ export const TopNav: React.FC = () => {
 
         {/* Center: Search Pill (560x40px) with Scope Chip & Suggestions Dropdown */}
         <form ref={searchRef} onSubmit={handleSearchSubmit} className="relative flex-1 max-w-[560px] mx-auto">
-          <div
-            className="relative flex items-center h-10 px-3.5 rounded-full border transition-colors"
-            style={{
-              backgroundColor: 'var(--bg-search)',
-              borderColor: searchFocused ? 'var(--accent-primary)' : 'var(--border-search)',
-            }}
-          >
+          <div className="aqua-search-pill relative flex items-center h-10 px-3.5 rounded-full transition-shadow">
             <SearchIcon size={16} className="shrink-0 mr-2.5 pointer-events-none" />
 
             {/* Contextual Scope Chip */}
@@ -251,7 +241,7 @@ export const TopNav: React.FC = () => {
               style={{ color: 'var(--text-primary)' }}
             />
 
-            {searchValue && (
+            {searchValue ? (
               <button
                 type="button"
                 onClick={() => {
@@ -267,17 +257,33 @@ export const TopNav: React.FC = () => {
               >
                 <CloseIcon size={11} />
               </button>
+            ) : (
+              !searchFocused && (
+                <kbd
+                  aria-hidden="true"
+                  className="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-[5px] text-[10px] font-medium shrink-0 ml-1 select-none pointer-events-none"
+                  style={{
+                    backgroundColor: 'var(--apple-fill-tertiary)',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  ⌘K
+                </kbd>
+              )
             )}
           </div>
 
-          {searchFocused && (
-            <div
-              className="absolute left-0 right-0 mt-2 rounded-2xl border shadow-xl overflow-hidden z-50 max-h-[78vh] overflow-y-auto"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-hairline)',
-              }}
-            >
+          <AnimatePresence>
+            {searchFocused && (
+              <motion.div
+                key="search-popover"
+                variants={APPLE_POPOVER_VARIANTS}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                style={{ transformOrigin: 'top center' }}
+                className="aqua-popover absolute left-0 right-0 mt-2 rounded-2xl overflow-hidden z-50 max-h-[78vh] overflow-y-auto"
+              >
               {/* Recent Searches when query is empty */}
               {!query && recentSearches.length > 0 && (
                 <div className="py-2 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
@@ -434,83 +440,87 @@ export const TopNav: React.FC = () => {
                   ))}
                 </div>
               )}
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </form>
 
         {/* Right: Actions */}
         <div className="flex items-center gap-2 shrink-0">
           {/* Open Chat Drawer Button */}
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.93 }}
+            transition={APPLE_SPRINGS.snappy}
             onClick={() => {
               setChatMinimized(false);
               setChatOpen(!chatOpen);
             }}
             title="Open chat"
             aria-label="Open chat"
-            className="relative w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:opacity-80 cursor-pointer"
-            style={{
-              backgroundColor: chatOpen ? 'var(--accent-tint)' : 'transparent',
-              color: chatOpen ? 'var(--accent-primary)' : 'var(--text-secondary)',
-            }}
+            className={`relative w-9 h-9 rounded-full flex items-center justify-center cursor-pointer ${
+              chatOpen ? 'aqua-btn-primary' : 'aqua-btn-silver'
+            }`}
           >
             <ChatIcon size={17} />
             {unreadChatCount > 0 && (
               <span
-                className="absolute top-1 right-1 min-w-[15px] h-[15px] px-1 rounded-full text-[9px] font-bold text-white flex items-center justify-center"
-                style={{ backgroundColor: 'var(--accent-primary)' }}
+                className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-bold text-white flex items-center justify-center shadow-xs"
+                style={{ backgroundColor: '#D6453A' }}
               >
                 {unreadChatCount}
               </span>
             )}
-          </button>
+          </motion.button>
 
           {/* + Create Button */}
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.95 }}
+            transition={APPLE_SPRINGS.snappy}
             onClick={handleCreateClick}
-            className="h-9 px-4 rounded-full flex items-center justify-center gap-2 text-[11px] font-bold text-white transition-opacity hover:opacity-90 cursor-pointer"
-            style={{ backgroundColor: 'var(--accent-primary)' }}
+            className="aqua-btn-primary h-9 px-4 rounded-full flex items-center justify-center gap-2 text-[11.5px] font-bold cursor-pointer"
           >
             <PlusIcon size={13} strokeWidth={2.2} />
             <span>Create</span>
-          </button>
+          </motion.button>
 
           {/* Notifications / Inbox */}
           <div className="relative" ref={notifRef}>
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.93 }}
+              transition={APPLE_SPRINGS.snappy}
               onClick={() => {
                 setNotifOpen((o) => !o);
                 if (!notifOpen) markAllNotificationsRead();
               }}
               title="Open inbox"
               aria-label="Notifications"
-              className="relative w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
-              style={{
-                backgroundColor: 'var(--bg-bell)',
-                borderColor: 'var(--border-search)',
-                color: 'var(--text-secondary)',
-              }}
+              className={`relative w-9 h-9 rounded-full flex items-center justify-center cursor-pointer ${
+                notifOpen ? 'aqua-btn-primary' : 'aqua-btn-silver'
+              }`}
             >
               <BellIcon size={17} />
               {totalUnreadInbox > 0 && (
                 <span
-                  className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
-                  style={{ backgroundColor: 'var(--accent-primary)' }}
+                  className="absolute top-1 right-1 w-2 h-2 rounded-full"
+                  style={{ backgroundColor: '#D6453A' }}
                 />
               )}
-            </button>
+            </motion.button>
 
-            {notifOpen && (
-              <div
-                className="absolute right-0 mt-2 w-88 rounded-2xl border shadow-xl overflow-hidden z-50"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-hairline)',
-                }}
-              >
+            <AnimatePresence>
+              {notifOpen && (
+                <motion.div
+                  key="notif-popover"
+                  variants={APPLE_POPOVER_VARIANTS}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  style={{ transformOrigin: 'top right' }}
+                  className="aqua-popover absolute right-0 mt-2 w-88 rounded-2xl overflow-hidden z-50"
+                >
                 <div
                   className="px-4 pt-3 pb-2 border-b"
                   style={{ borderColor: 'var(--border-hairline)' }}
@@ -622,15 +632,18 @@ export const TopNav: React.FC = () => {
                     See all notifications →
                   </Link>
                 </div>
-              </div>
-            )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* User Avatar / Expand User Menu */}
           {currentUser ? (
             <div className="relative" ref={userMenuRef}>
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.93 }}
+                transition={APPLE_SPRINGS.snappy}
                 onClick={() => setUserMenuOpen((o) => !o)}
                 aria-label="User menu"
                 aria-expanded={userMenuOpen}
@@ -644,16 +657,19 @@ export const TopNav: React.FC = () => {
                     borderColor: 'var(--bg-header)',
                   }}
                 />
-              </button>
+              </motion.button>
 
-              {userMenuOpen && (
-                <div
-                  className="absolute right-0 mt-2 w-64 rounded-2xl border shadow-xl py-2 z-50 text-[13px]"
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: 'var(--border-hairline)',
-                  }}
-                >
+              <AnimatePresence>
+                {userMenuOpen && (
+                  <motion.div
+                    key="user-menu-popover"
+                    variants={APPLE_POPOVER_VARIANTS}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    style={{ transformOrigin: 'top right' }}
+                    className="aqua-popover absolute right-0 mt-2 w-64 rounded-2xl py-2 z-50 text-[13px]"
+                  >
                   {/* View Profile */}
                   <Link
                     to={`/u/${currentUser.username}`}
@@ -771,8 +787,9 @@ export const TopNav: React.FC = () => {
                     <SettingsIcon size={16} />
                     <span>Settings</span>
                   </Link>
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           ) : (
             <button

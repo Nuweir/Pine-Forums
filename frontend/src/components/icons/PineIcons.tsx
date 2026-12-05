@@ -99,18 +99,29 @@ export const AllIcon: React.FC<IconProps> = ({ className = '', size = 16, stroke
 
 export const SidebarCollapseIcon: React.FC<IconProps & { collapsed?: boolean }> = ({
   className = '',
-  size = 13,
+  size = 15,
   strokeWidth = 1.5,
   collapsed = false,
 }) => (
   <svg
     width={size}
     height={size}
-    viewBox="0 0 14 10"
+    viewBox="0 0 20 20"
     fill="none"
-    className={`transition-transform duration-200 ${collapsed ? 'rotate-180' : ''} ${className}`}
+    stroke="currentColor"
+    strokeWidth={strokeWidth}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
   >
-    <path d="M1 1H13M1 5H13M1 9H13" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" />
+    {/* Apple SF Symbols sidebar.left frame */}
+    <rect x="2.5" y="3.5" width="15" height="13" rx="2.75" />
+    <path d="M7.5 3.5V16.5" />
+    {collapsed ? (
+      <path d="M11 8L13 10L11 12" />
+    ) : (
+      <path d="M13 8L11 10L13 12" />
+    )}
   </svg>
 );
 

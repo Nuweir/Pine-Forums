@@ -1,8 +1,8 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
+import { APPLE_POPOVER_VARIANTS, APPLE_SPRINGS } from '../utils/appleMotion';
 import type { ScopeOption, SortOption, ViewMode } from '../types';
 import { PostCard } from '../components/feed/PostCard';
 import {
@@ -15,8 +15,6 @@ import {
   PlusIcon,
   ViewModeIcon,
 } from '../components/icons/PineIcons';
-
-gsap.registerPlugin(useGSAP);
 
 interface FeedPageProps {
   mode: 'home' | 'popular' | 'news' | 'explore' | 'all' | 'custom';
@@ -58,26 +56,10 @@ export const FeedPage: React.FC<FeedPageProps> = ({ mode }) => {
   const [exploreCategory, setExploreCategory] = useState('All');
   const [showAllExplore, setShowAllExplore] = useState(false);
   const [newsTopic, setNewsTopic] = useState('All');
-  const feedRef = useRef<HTMLDivElement>(null);
 
   const activeCustomFeed = useMemo(
     () => (mode === 'custom' ? customFeeds.find((f) => f.slug === slug) : undefined),
     [mode, customFeeds, slug]
-  );
-
-  useGSAP(
-    () => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      gsap.from('.post-card-item', {
-        y: 12,
-        opacity: 0,
-        duration: 0.32,
-        stagger: 0.05,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-      });
-    },
-    { scope: feedRef, dependencies: [mode, sort, scope, viewMode, homeTab, newsTopic, slug], revertOnUpdate: true }
   );
 
   const filteredAndSorted = useMemo(() => {
@@ -127,7 +109,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({ mode }) => {
   const visiblePosts = filteredAndSorted;
 
   return (
-    <div ref={feedRef} className="w-full max-w-[732px] mx-auto pt-2 md:pt-4 pb-24 md:pb-12">
+    <div className="w-full max-w-[732px] mx-auto pt-2 md:pt-4 pb-24 md:pb-12">
       {/* Custom Feed Header */}
       {mode === 'custom' && activeCustomFeed && (
         <section
@@ -417,77 +399,84 @@ export const FeedPage: React.FC<FeedPageProps> = ({ mode }) => {
               <ChevronDownIcon size={10} />
             </button>
 
-            {viewMenuOpen && (
-              <div
-                className="absolute left-0 top-8 w-36 rounded-xl border shadow-lg py-1.5 z-30"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-hairline)',
-                  color: 'var(--text-primary)',
-                }}
-              >
-                <div className="px-3 py-1 text-[10px] font-bold uppercase" style={{ color: 'var(--text-secondary)' }}>
-                  View
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setViewMode('card');
-                    setViewMenuOpen(false);
-                  }}
-                  className="w-full px-3 py-1.5 flex items-center gap-2 text-[12px] hover:opacity-80 cursor-pointer"
-                  style={{
-                    backgroundColor: viewMode === 'card' ? 'var(--accent-tint)' : 'transparent',
-                  }}
+            <AnimatePresence>
+              {viewMenuOpen && (
+                <motion.div
+                  key="view-mode-popover"
+                  variants={APPLE_POPOVER_VARIANTS}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  style={{ transformOrigin: 'top left', color: 'var(--text-primary)' }}
+                  className="aqua-popover absolute left-0 top-8 w-36 rounded-xl py-1.5 z-30"
                 >
-                  <ViewModeIcon size={13} />
-                  <span>Card</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setViewMode('compact');
-                    setViewMenuOpen(false);
-                  }}
-                  className="w-full px-3 py-1.5 flex items-center gap-2 text-[12px] hover:opacity-80 cursor-pointer"
-                  style={{
-                    backgroundColor: viewMode === 'compact' ? 'var(--accent-tint)' : 'transparent',
-                  }}
-                >
-                  <CompactViewIcon size={13} />
-                  <span>Compact</span>
-                </button>
-              </div>
-            )}
+                  <div className="px-3 py-1 text-[10px] font-bold uppercase" style={{ color: 'var(--text-secondary)' }}>
+                    View
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setViewMode('card');
+                      setViewMenuOpen(false);
+                    }}
+                    className="w-full px-3 py-1.5 flex items-center gap-2 text-[12px] hover:opacity-80 cursor-pointer"
+                    style={{
+                      backgroundColor: viewMode === 'card' ? 'var(--accent-tint)' : 'transparent',
+                    }}
+                  >
+                    <ViewModeIcon size={13} />
+                    <span>Card</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setViewMode('compact');
+                      setViewMenuOpen(false);
+                    }}
+                    className="w-full px-3 py-1.5 flex items-center gap-2 text-[12px] hover:opacity-80 cursor-pointer"
+                    style={{
+                      backgroundColor: viewMode === 'compact' ? 'var(--accent-tint)' : 'transparent',
+                    }}
+                  >
+                    <CompactViewIcon size={13} />
+                    <span>Compact</span>
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
-        {/* Home Feed For You / Following Pills */}
+        {/* Home Feed For You / Following Liquid Glass Segmented Control */}
         {mode === 'home' && (
-          <div className="hidden sm:flex items-center gap-1">
+          <div className="hidden sm:inline-flex aqua-segmented">
             {(
               [
                 { key: 'for-you' as const, label: 'For You' },
                 { key: 'following' as const, label: 'Following' },
               ]
-            ).map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setHomeTab(t.key)}
-                className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer"
-                style={
-                  homeTab === t.key
-                    ? {
-                        backgroundColor: 'var(--accent-tint)',
-                        color: 'var(--accent-primary)',
-                      }
-                    : { color: 'var(--text-secondary)' }
-                }
-              >
-                {t.label}
-              </button>
-            ))}
+            ).map((t) => {
+              const isActive = homeTab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setHomeTab(t.key)}
+                  className="relative aqua-segmented-item px-3 py-1 text-[11px]"
+                  style={isActive ? { color: 'var(--aqua-ink)', fontWeight: 600 } : undefined}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="home-seg-lens"
+                      transition={APPLE_SPRINGS.snappy}
+                      style={{ borderRadius: 7.5 }}
+                      className="absolute inset-0 liquid-glass-lens pointer-events-none"
+                    />
+                  )}
+                  <span className="relative z-10">{t.label}</span>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

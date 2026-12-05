@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
+import { APPLE_BACKDROP_TRANSITION, APPLE_SPRINGS, projectMomentum } from '../../utils/appleMotion';
 import {
   AllIcon,
   ChevronDownIcon,
@@ -41,7 +43,7 @@ export const LeftSidebar: React.FC = () => {
     .map((name) => communities.find((c) => c.name === name))
     .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
-  const navContent = (onNavigate?: () => void) => (
+  const navContent = (onNavigate?: () => void, isMobile = false) => (
     <div className="flex flex-col h-full justify-between py-4 px-3 select-none overflow-y-auto">
       <div className="space-y-4">
         {/* Primary Navigation */}
@@ -58,15 +60,29 @@ export const LeftSidebar: React.FC = () => {
               to={item.to}
               end={item.to === '/'}
               onClick={onNavigate}
-              className="flex items-center gap-3 px-3.5 py-2 rounded-xl text-[13px] font-medium transition-colors"
-              style={({ isActive }) => ({
-                backgroundColor: isActive ? 'var(--accent-tint)' : 'transparent',
-                color: isActive ? 'var(--accent-primary)' : 'var(--text-primary)',
-                fontWeight: isActive ? 600 : 500,
-              })}
+              className={({ isActive }) =>
+                `relative flex items-center gap-3 px-3.5 py-2 rounded-[9px] text-[13px] ${
+                  isActive ? 'font-semibold' : 'aqua-source-item font-medium'
+                }`
+              }
+              style={({ isActive }) => (isActive ? { color: 'var(--accent-primary)' } : undefined)}
             >
-              {item.icon}
-              <span>{item.label}</span>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.span
+                      layoutId={isMobile ? 'sidebar-glass-pill-mobile' : 'sidebar-glass-pill'}
+                      transition={APPLE_SPRINGS.snappy}
+                      style={{ borderRadius: 9 }}
+                      className="absolute inset-0 liquid-glass-lens liquid-glass-lens-tinted pointer-events-none"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-3">
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </span>
+                </>
+              )}
             </NavLink>
           ))}
 
@@ -76,8 +92,7 @@ export const LeftSidebar: React.FC = () => {
               onNavigate?.();
               setCreateCommunityModalOpen(true);
             }}
-            className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-[13px] font-medium transition-colors hover:opacity-80 cursor-pointer text-left"
-            style={{ color: 'var(--text-primary)' }}
+            className="w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-[13px] font-medium transition-colors aqua-source-item cursor-pointer text-left"
           >
             <PlusIcon size={17} />
             <span>Start a community</span>
@@ -331,55 +346,82 @@ export const LeftSidebar: React.FC = () => {
 
   return (
     <>
-      {/* Desktop Left Sidebar (272px, collapsible) */}
+      {/* Desktop Left Sidebar (272px, smoothly collapsible) */}
       <aside
-        className="hidden md:block relative shrink-0 border-r transition-all duration-200"
+        className="hidden md:block relative shrink-0 aqua-sidebar-surface overflow-x-clip"
         style={{
           width: isSidebarCollapsed ? '0px' : '272px',
-          backgroundColor: 'var(--bg-header)',
-          borderColor: 'var(--border-hairline)',
+          transition: 'width 240ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
-        {!isSidebarCollapsed && (
-          <div className="sticky top-16 h-[calc(100vh-4rem)]">{navContent()}</div>
-        )}
-
-        {/* Circular Sidebar Collapse Toggle on border */}
-        <button
-          type="button"
-          onClick={() => setSidebarCollapsed(!isSidebarCollapsed)}
-          title={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="fixed top-[84px] z-30 w-7 h-7 rounded-full border flex items-center justify-center shadow-sm transition-all duration-200 cursor-pointer hover:scale-105"
+        <div
+          className="sticky top-16 h-[calc(100vh-4rem)] w-[272px]"
           style={{
-            left: isSidebarCollapsed ? '12px' : '258px',
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-hairline)',
-            color: 'var(--text-secondary)',
+            opacity: isSidebarCollapsed ? 0 : 1,
+            transform: isSidebarCollapsed ? 'translateX(-16px)' : 'translateX(0px)',
+            transition: 'opacity 180ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+            pointerEvents: isSidebarCollapsed ? 'none' : 'auto',
           }}
         >
-          <SidebarCollapseIcon size={13} collapsed={isSidebarCollapsed} />
-        </button>
+          {navContent()}
+        </div>
       </aside>
 
-      {/* Mobile Slide-Over Drawer */}
-      {isMobileDrawerOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
-            onClick={() => setMobileDrawerOpen(false)}
-          />
-          <aside
-            className="relative w-72 max-w-[82vw] h-full border-r shadow-xl z-10"
-            style={{
-              backgroundColor: 'var(--bg-header)',
-              borderColor: 'var(--border-hairline)',
+      {/* Circular Sidebar Collapse Toggle (macOS Tahoe sidebar.left control) */}
+      <button
+        type="button"
+        onClick={() => setSidebarCollapsed(!isSidebarCollapsed)}
+        title={isSidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+        aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        className="hidden md:inline-flex items-center justify-center fixed top-[78px] z-30 w-7 h-7 rounded-full cursor-pointer transition-colors duration-150 hover:opacity-100"
+        style={{
+          left: isSidebarCollapsed ? '12px' : '258px',
+          backgroundColor: 'var(--bg-surface)',
+          color: 'var(--text-secondary)',
+          border: '0.5px solid var(--border-strong)',
+          boxShadow: 'var(--shadow-raised)',
+          transition: 'left 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, color 140ms ease',
+        }}
+      >
+        <SidebarCollapseIcon size={15} collapsed={isSidebarCollapsed} />
+      </button>
+
+      {/* Mobile Slide-Over Drawer (Interruptible Swipe-to-Dismiss) */}
+      <AnimatePresence>
+        {isMobileDrawerOpen && (
+          <motion.div
+            key="mobile-drawer-root"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={APPLE_BACKDROP_TRANSITION}
+            className="fixed inset-0 z-50 md:hidden flex bg-black/45 backdrop-blur-[3px]"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setMobileDrawerOpen(false);
             }}
           >
-            {navContent(() => setMobileDrawerOpen(false))}
-          </aside>
-        </div>
-      )}
+            <motion.aside
+              key="mobile-drawer-panel"
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%', transition: { duration: 0.18, ease: [0.32, 0.72, 0, 1] } }}
+              transition={APPLE_SPRINGS.sheet}
+              drag="x"
+              dragConstraints={{ left: -320, right: 0 }}
+              dragElastic={0.12}
+              onDragEnd={(_, info) => {
+                const projected = info.offset.x + projectMomentum(info.velocity.x, 0.99);
+                if (projected < -90) {
+                  setMobileDrawerOpen(false);
+                }
+              }}
+              className="relative w-72 max-w-[82vw] h-full aqua-sidebar-surface shadow-2xl z-10 touch-pan-y"
+            >
+              {navContent(() => setMobileDrawerOpen(false), true)}
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 };

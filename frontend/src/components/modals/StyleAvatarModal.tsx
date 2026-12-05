@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import type {
   AgentRobotAvatar,
   AgentRobotAvatarAction,
@@ -6,6 +7,7 @@ import type {
 } from '@ai-calypse/avatar-studio';
 import { useApp } from '../../context/AppContext';
 import type { AvatarStudioConfig } from '../../types';
+import { APPLE_BACKDROP_TRANSITION, APPLE_SHEET_VARIANTS } from '../../utils/appleMotion';
 import { CloseIcon } from '../icons/PineIcons';
 import { UserAvatar } from '../avatar/UserAvatar';
 import {
@@ -117,7 +119,7 @@ export const StyleAvatarModal: React.FC = () => {
     setLiveAction(currentUser.avatarConfig?.action ?? 'idle');
   }, [styleAvatarModalOpen, currentUser]);
 
-  if (!styleAvatarModalOpen || !currentUser) return null;
+  const isOpen = Boolean(styleAvatarModalOpen && currentUser);
 
   const { appearance, behavior } = config;
   const bodyShape = appearance.bodyShape ?? 'classic';
@@ -241,20 +243,29 @@ export const StyleAvatarModal: React.FC = () => {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
-        onClick={() => setStyleAvatarModalOpen(false)}
-      />
-      <div
-        role="dialog"
-        aria-label="Edit Avatar"
-        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border p-6 shadow-xl z-10 space-y-5"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-hairline)',
-        }}
-      >
+    <AnimatePresence>
+      {isOpen && currentUser && (
+        <motion.div
+          key="avatar-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={APPLE_BACKDROP_TRANSITION}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setStyleAvatarModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[3px]"
+        >
+          <motion.div
+            key="avatar-dialog"
+            role="dialog"
+            aria-label="Edit Avatar"
+            variants={APPLE_SHEET_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="aqua-dialog relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl p-6 z-10 space-y-5"
+          >
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-serif-display text-xl font-bold">Avatar Studio</h2>
@@ -702,7 +713,9 @@ export const StyleAvatarModal: React.FC = () => {
             Save Avatar
           </button>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

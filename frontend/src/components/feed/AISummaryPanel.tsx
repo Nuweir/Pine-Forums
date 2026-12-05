@@ -1,11 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
+import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { postsApi } from '../../api';
 import type { Post } from '../../types';
+import { APPLE_SPRINGS } from '../../utils/appleMotion';
 import { SparkleAIIcon } from '../icons/PineIcons';
-
-gsap.registerPlugin(useGSAP);
 
 interface AISummaryPanelProps {
   post: Post;
@@ -16,21 +14,6 @@ export const AISummaryPanel: React.FC<AISummaryPanelProps> = ({ post, onClose })
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState<Post['aiSummary'] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  useGSAP(
-    () => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      gsap.from(panelRef.current, {
-        y: -6,
-        opacity: 0,
-        duration: 0.24,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-      });
-    },
-    { scope: panelRef }
-  );
 
   useEffect(() => {
     let cancelled = false;
@@ -61,16 +44,19 @@ export const AISummaryPanel: React.FC<AISummaryPanelProps> = ({ post, onClose })
   const resolvedSummary = summary ?? post.aiSummary;
 
   return (
-    <div
-      ref={panelRef}
-      className="mt-3 rounded-2xl border p-4 text-[13px] transition-all"
+    <motion.div
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -4, transition: { duration: 0.12, ease: [0.32, 0.72, 0, 1] } }}
+      transition={APPLE_SPRINGS.smooth}
+      className="mt-3 rounded-[12px] border overflow-hidden text-[12.5px]"
       style={{
-        backgroundColor: 'var(--accent-tint)',
-        borderColor: 'var(--ai-secondary)',
+        backgroundColor: 'var(--aqua-blue-tint)',
+        borderColor: 'var(--ai-border)',
       }}
     >
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-1.5 font-semibold" style={{ color: 'var(--ai-secondary)' }}>
+      <div className="aqua-glass-header px-3.5 py-2 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 font-semibold" style={{ color: 'var(--aqua-ink)' }}>
           <SparkleAIIcon size={14} />
           <span>Pine AI Summary</span>
         </div>
@@ -78,13 +64,14 @@ export const AISummaryPanel: React.FC<AISummaryPanelProps> = ({ post, onClose })
           <button
             type="button"
             onClick={onClose}
-            className="text-[11px] font-medium hover:underline cursor-pointer"
-            style={{ color: 'var(--text-secondary)' }}
+            className="text-[11px] font-semibold hover:underline cursor-pointer"
+            style={{ color: 'var(--aqua-accent)' }}
           >
             Hide
           </button>
         )}
       </div>
+      <div className="p-4">
 
       {loading ? (
         <div className="space-y-2 animate-pulse py-1">
@@ -109,6 +96,7 @@ export const AISummaryPanel: React.FC<AISummaryPanelProps> = ({ post, onClose })
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </motion.div>
   );
 };

@@ -1,11 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
+import { APPLE_BACKDROP_TRANSITION, APPLE_SHEET_VARIANTS } from '../../utils/appleMotion';
 import { CloseIcon, TopicIcon } from '../icons/PineIcons';
-
-gsap.registerPlugin(useGSAP);
 
 const COMMUNITY_TOPICS = [
   'Anime & Cosplay',
@@ -30,23 +28,6 @@ const COMMUNITY_TOPICS = [
 export const CreateCommunityModal: React.FC = () => {
   const { createCommunityModalOpen, setCreateCommunityModalOpen, createCommunity } = useApp();
   const navigate = useNavigate();
-  const dialogRef = useRef<HTMLDivElement>(null);
-
-  useGSAP(
-    () => {
-      if (!createCommunityModalOpen || !dialogRef.current) return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      gsap.from(dialogRef.current, {
-        scale: 0.96,
-        y: 8,
-        opacity: 0,
-        duration: 0.2,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-      });
-    },
-    { dependencies: [createCommunityModalOpen] }
-  );
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -54,8 +35,6 @@ export const CreateCommunityModal: React.FC = () => {
   const [privacyType, setPrivacyType] = useState<'public' | 'restricted' | 'private'>('public');
   const [flairsInput, setFlairsInput] = useState('Discussion, Question, Showcase');
   const [error, setError] = useState<string | null>(null);
-
-  if (!createCommunityModalOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,21 +57,29 @@ export const CreateCommunityModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
-        onClick={() => setCreateCommunityModalOpen(false)}
-      />
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-label="Start a community"
-        className="relative w-full max-w-xl rounded-2xl border p-6 shadow-xl z-10 max-h-[90vh] overflow-y-auto"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-hairline)',
-        }}
-      >
+    <AnimatePresence>
+      {createCommunityModalOpen && (
+        <motion.div
+          key="create-comm-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={APPLE_BACKDROP_TRANSITION}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setCreateCommunityModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[3px]"
+        >
+          <motion.div
+            key="create-comm-dialog"
+            role="dialog"
+            aria-label="Start a community"
+            variants={APPLE_SHEET_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="aqua-dialog relative w-full max-w-xl rounded-2xl p-6 z-10 max-h-[90vh] overflow-y-auto"
+          >
         <div className="flex items-center justify-between mb-2">
           <h2 className="font-serif-display text-xl font-bold">Start a community</h2>
           <button
@@ -272,7 +259,9 @@ export const CreateCommunityModal: React.FC = () => {
             </button>
           </div>
         </form>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

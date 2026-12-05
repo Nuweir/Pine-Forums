@@ -1,6 +1,8 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
+import { APPLE_SPRINGS } from '../../utils/appleMotion';
 import { BellIcon, ExploreIcon, HomeIcon, PlusIcon } from '../icons/PineIcons';
 
 export const MobileBottomNav: React.FC = () => {
@@ -10,56 +12,92 @@ export const MobileBottomNav: React.FC = () => {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed bottom-0 inset-x-0 z-40 md:hidden h-[67px] border-t grid grid-cols-5 items-center"
-      style={{
-        backgroundColor: 'var(--bg-header)',
-        borderColor: 'var(--border-hairline)',
-      }}
+      className="fixed bottom-0 inset-x-0 z-40 md:hidden h-[67px] border-t grid grid-cols-5 items-center aqua-pinstripes"
     >
       <NavLink
         to="/"
         end
-        className="flex flex-col items-center justify-center gap-1 h-full text-[10px] font-medium"
+        className="relative flex flex-col items-center justify-center gap-1 h-full text-[10px] font-medium"
         style={({ isActive }) => ({
           color: isActive ? 'var(--accent-primary)' : 'var(--text-secondary)',
         })}
       >
-        <HomeIcon size={20} />
-        <span>Home</span>
+        {({ isActive }) => (
+          <>
+            {isActive && (
+              <motion.span
+                layoutId="mobile-tab-lens"
+                transition={APPLE_SPRINGS.snappy}
+                className="absolute inset-x-1.5 inset-y-1.5 rounded-2xl liquid-glass-lens liquid-glass-lens-tinted pointer-events-none"
+              />
+            )}
+            <span className="relative z-10 flex flex-col items-center gap-1">
+              <HomeIcon size={20} />
+              <span>Home</span>
+            </span>
+          </>
+        )}
       </NavLink>
 
       <NavLink
         to="/explore"
-        className="flex flex-col items-center justify-center gap-1 h-full text-[10px] font-medium"
+        className="relative flex flex-col items-center justify-center gap-1 h-full text-[10px] font-medium"
         style={({ isActive }) => ({
           color: isActive ? 'var(--accent-primary)' : 'var(--text-secondary)',
         })}
       >
-        <ExploreIcon size={20} />
-        <span>Explore</span>
+        {({ isActive }) => (
+          <>
+            {isActive && (
+              <motion.span
+                layoutId="mobile-tab-lens"
+                transition={APPLE_SPRINGS.snappy}
+                className="absolute inset-x-1.5 inset-y-1.5 rounded-2xl liquid-glass-lens liquid-glass-lens-tinted pointer-events-none"
+              />
+            )}
+            <span className="relative z-10 flex flex-col items-center gap-1">
+              <ExploreIcon size={20} />
+              <span>Explore</span>
+            </span>
+          </>
+        )}
       </NavLink>
 
       <div className="flex items-center justify-center h-full">
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.9 }}
+          transition={APPLE_SPRINGS.bouncy}
           onClick={() => openCreatePostModal()}
           aria-label="Create post"
-          className="w-11 h-11 rounded-full flex items-center justify-center text-white shadow-md active:scale-95 transition-transform cursor-pointer"
-          style={{ backgroundColor: 'var(--accent-primary)' }}
+          className="w-11 h-11 rounded-full flex items-center justify-center aqua-btn-primary cursor-pointer"
         >
           <PlusIcon size={22} strokeWidth={2.2} />
-        </button>
+        </motion.button>
       </div>
 
       <NavLink
         to="/notifications"
-        className="flex flex-col items-center justify-center gap-1 h-full text-[10px] font-medium"
+        className="relative flex flex-col items-center justify-center gap-1 h-full text-[10px] font-medium"
         style={({ isActive }) => ({
           color: isActive ? 'var(--accent-primary)' : 'var(--text-secondary)',
         })}
       >
-        <BellIcon size={20} />
-        <span>Alerts</span>
+        {({ isActive }) => (
+          <>
+            {isActive && (
+              <motion.span
+                layoutId="mobile-tab-lens"
+                transition={APPLE_SPRINGS.snappy}
+                className="absolute inset-x-1.5 inset-y-1.5 rounded-2xl liquid-glass-lens liquid-glass-lens-tinted pointer-events-none"
+              />
+            )}
+            <span className="relative z-10 flex flex-col items-center gap-1">
+              <BellIcon size={20} />
+              <span>Alerts</span>
+            </span>
+          </>
+        )}
       </NavLink>
 
       <button

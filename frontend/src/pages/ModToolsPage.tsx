@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import {
@@ -15,6 +15,7 @@ import {
 export const ModToolsPage: React.FC = () => {
   const { name } = useParams<{ name: string }>();
   const {
+    isBootstrapping,
     communities,
     posts,
     comments,
@@ -35,8 +36,30 @@ export const ModToolsPage: React.FC = () => {
   const [queueFilter, setQueueFilter] = useState<'all' | 'reported' | 'removed'>('all');
   const [newRuleText, setNewRuleText] = useState('');
   const [newFlairText, setNewFlairText] = useState('');
-  const [descInput, setDescInput] = useState(community.description);
-  const [statusInput, setStatusInput] = useState(community.statusTag || '');
+  const [descInput, setDescInput] = useState(community?.description || '');
+  const [statusInput, setStatusInput] = useState(community?.statusTag || '');
+
+  useEffect(() => {
+    if (community) {
+      setDescInput(community.description);
+      setStatusInput(community.statusTag || '');
+    }
+  }, [community]);
+
+  if (!community) {
+    return (
+      <div className="w-full max-w-[732px] mx-auto pt-6 pb-24 px-4">
+        {isBootstrapping ? (
+          <div className="h-40 rounded-2xl animate-pulse" style={{ backgroundColor: 'var(--bg-pill)' }} />
+        ) : (
+          <div className="rounded-2xl border p-8 text-center" style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}>
+            <p className="text-[13px] mb-3" style={{ color: 'var(--text-secondary)' }}>Community not found.</p>
+            <Link to="/" className="text-[12px] font-semibold hover:underline" style={{ color: 'var(--accent-primary)' }}>← Back to Home</Link>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   const commPosts = posts.filter((p) => p.communityName === community.name);
   const commComments = comments.filter((c) =>

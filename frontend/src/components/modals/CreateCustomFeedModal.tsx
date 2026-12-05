@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
+import { APPLE_BACKDROP_TRANSITION, APPLE_SHEET_VARIANTS } from '../../utils/appleMotion';
 import { CloseIcon } from '../icons/PineIcons';
 
 export const CreateCustomFeedModal: React.FC = () => {
@@ -11,8 +13,6 @@ export const CreateCustomFeedModal: React.FC = () => {
   const [description, setDescription] = useState('');
   const [isPrivate, setIsPrivate] = useState(false);
   const [showOnProfile, setShowOnProfile] = useState(true);
-
-  if (!createCustomFeedModalOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,20 +32,29 @@ export const CreateCustomFeedModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
-        onClick={() => setCreateCustomFeedModalOpen(false)}
-      />
-      <div
-        role="dialog"
-        aria-label="Create custom feed"
-        className="relative w-full max-w-md rounded-2xl border p-6 shadow-xl z-10"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-hairline)',
-        }}
-      >
+    <AnimatePresence>
+      {createCustomFeedModalOpen && (
+        <motion.div
+          key="custom-feed-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={APPLE_BACKDROP_TRANSITION}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setCreateCustomFeedModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[3px]"
+        >
+          <motion.div
+            key="custom-feed-dialog"
+            role="dialog"
+            aria-label="Create custom feed"
+            variants={APPLE_SHEET_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="aqua-dialog relative w-full max-w-md rounded-2xl p-6 z-10"
+          >
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-serif-display text-xl font-bold">Create custom feed</h2>
           <button
@@ -174,7 +183,9 @@ export const CreateCustomFeedModal: React.FC = () => {
             </button>
           </div>
         </form>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

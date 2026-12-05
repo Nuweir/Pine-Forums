@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
+import { APPLE_SPRINGS } from '../../utils/appleMotion';
 import { ChatIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, PlusIcon } from '../icons/PineIcons';
 
 export const ChatDrawer: React.FC = () => {
@@ -24,50 +26,6 @@ export const ChatDrawer: React.FC = () => {
   const [creatingNewChat, setCreatingNewChat] = useState(false);
   const [newChatUsername, setNewChatUsername] = useState('');
   const [fullScreen, setFullScreen] = useState(false);
-
-  if (!chatOpen) return null;
-
-  if (chatMinimized) {
-    return (
-      <div
-        className="fixed bottom-0 right-6 z-50 w-64 rounded-t-2xl border-x border-t shadow-xl px-4 py-2.5 flex items-center justify-between cursor-pointer"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-hairline)',
-        }}
-        onClick={() => setChatMinimized(false)}
-      >
-        <div className="flex items-center gap-2">
-          <ChatIcon size={16} />
-          <span className="text-[13px] font-bold">Chats</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setChatMinimized(false);
-            }}
-            aria-label="Restore chat window"
-            className="text-xs px-1.5 py-0.5 rounded hover:opacity-75 cursor-pointer"
-          >
-            ▲
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setChatOpen(false);
-            }}
-            aria-label="Close chat window"
-            className="px-1.5 py-0.5 rounded hover:opacity-75 cursor-pointer inline-flex items-center"
-          >
-            <CloseIcon size={12} />
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   const filteredConversations = chatConversations.filter((c) => {
     if (filterMode === 'direct') return !c.isGroup;
@@ -94,19 +52,63 @@ export const ChatDrawer: React.FC = () => {
   };
 
   return (
-    <div
-      role="dialog"
-      aria-label="Chats"
-      className={`fixed z-50 border shadow-2xl overflow-hidden flex flex-col md:flex-row transition-all ${
-        fullScreen
-          ? 'inset-4 rounded-2xl'
-          : 'bottom-0 right-4 w-[calc(100vw-2rem)] sm:w-[620px] h-[490px] rounded-t-2xl'
-      }`}
-      style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-hairline)',
-      }}
-    >
+    <AnimatePresence>
+      {chatOpen && chatMinimized && (
+        <motion.div
+          key="chat-minimized"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 20 }}
+          transition={APPLE_SPRINGS.sheet}
+          className="aqua-dialog fixed bottom-0 right-6 z-50 w-64 rounded-t-2xl px-4 py-2.5 flex items-center justify-between cursor-pointer"
+          onClick={() => setChatMinimized(false)}
+        >
+          <div className="flex items-center gap-2">
+            <ChatIcon size={16} />
+            <span className="text-[13px] font-bold">Chats</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setChatMinimized(false);
+              }}
+              aria-label="Restore chat window"
+              className="text-xs px-1.5 py-0.5 rounded hover:opacity-75 cursor-pointer"
+            >
+              ▲
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setChatOpen(false);
+              }}
+              aria-label="Close chat window"
+              className="px-1.5 py-0.5 rounded hover:opacity-75 cursor-pointer inline-flex items-center"
+            >
+              <CloseIcon size={12} />
+            </button>
+          </div>
+        </motion.div>
+      )}
+
+      {chatOpen && !chatMinimized && (
+        <motion.div
+          key="chat-drawer"
+          role="dialog"
+          aria-label="Chats"
+          initial={{ opacity: 0, y: 20, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 14, scale: 0.98, transition: { duration: 0.13, ease: [0.32, 0.72, 0, 1] } }}
+          transition={APPLE_SPRINGS.sheet}
+          className={`aqua-dialog fixed z-50 overflow-hidden flex flex-col md:flex-row ${
+            fullScreen
+              ? 'inset-4 rounded-2xl'
+              : 'bottom-0 right-4 w-[calc(100vw-2rem)] sm:w-[620px] h-[490px] rounded-t-2xl'
+          }`}
+        >
       {/* Left Pane: Conversations List */}
       <div
         className="w-full md:w-[240px] border-b md:border-b-0 md:border-r flex flex-col shrink-0"
@@ -428,6 +430,8 @@ export const ChatDrawer: React.FC = () => {
           </>
         )}
       </div>
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

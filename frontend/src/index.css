@@ -1,86 +1,242 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
+
+/* ==========================================================================
+   PINE — APPLE iOS 26 / macOS 26 TAHOE "LIQUID GLASS" + FLUID MOTION
+   HIG Golden Rule: Optical Liquid Glass strictly on floating navigation &
+   control layers; primary content stays crisp, high-contrast (>= 4.5:1).
+   Optional SF Pro drop-in: place SF-Pro-Text.woff2 / SF-Pro-Display.woff2
+   in /public/fonts/ and uncomment @font-face below.
+   ========================================================================== */
 
 :root,
 [data-theme="light"] {
-  --font-sans: 'Instrument Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --bg-canvas: #FAF6F0;
-  --bg-header: #FDFBF7;
-  --bg-top-nav: #FAF9F6;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', 'Inter', 'Helvetica Neue', sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter Variable', 'Inter', 'Helvetica Neue', sans-serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* SwiftUI Fluid Spring Curves (CSS fallback for micro-states) */
+  --spring-snappy: cubic-bezier(0.32, 1.18, 0.48, 1);
+  --spring-bouncy: cubic-bezier(0.34, 1.48, 0.64, 1);
+  --spring-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Official Apple iOS 26 / macOS Tahoe System Palette (Light) */
+  --apple-blue: #007AFF;
+  --apple-blue-hover: #006CE0;
+  --apple-green: #34C759;
+  --apple-orange: #FF9500;
+  --apple-red: #FF3B30;
+  --apple-fill-tertiary: rgba(118, 118, 128, 0.085);
+  --apple-fill-secondary: rgba(118, 118, 128, 0.14);
+
+  /* Liquid Glass Material Tokens (Light Tahoe) */
+  --lg-chrome-bg: rgba(255, 255, 255, 0.68);
+  --lg-sidebar-bg: rgba(244, 245, 248, 0.78);
+  --lg-lens-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 248, 252, 0.78) 100%);
+  --lg-lens-tint-bg: linear-gradient(180deg, rgba(0, 122, 255, 0.14) 0%, rgba(0, 122, 255, 0.09) 100%);
+  --lg-sheet-bg: rgba(255, 255, 255, 0.95);
+  --lg-popover-bg: rgba(255, 255, 255, 0.97);
+  --lg-rim-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.18) 38%, rgba(255, 255, 255, 0.06) 62%, rgba(255, 255, 255, 0.55) 100%);
+  --lg-lens-shadow: 0 3px 10px rgba(0, 0, 0, 0.09), 0 1px 2px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -0.5px 0 rgba(0, 0, 0, 0.06);
+
+  /* App Semantic Tokens */
+  --aqua-ink: #1D1D1F;
+  --aqua-muted: #6E6E73;
+  --aqua-accent: #007AFF;
+  --aqua-border: rgba(60, 60, 67, 0.11);
+  --aqua-border-subtle: rgba(60, 60, 67, 0.08);
+  --aqua-canvas: #F5F5F7;
+  --aqua-white: #FFFFFF;
+  --aqua-success: #248A3D;
+  --aqua-warning: #B25000;
+  --aqua-danger: #D70015;
+  --aqua-info: #007AFF;
+  --aqua-green-tint: rgba(52, 199, 89, 0.12);
+  --aqua-amber-tint: rgba(255, 149, 0, 0.13);
+  --aqua-red-tint: rgba(255, 59, 48, 0.11);
+  --aqua-blue-tint: rgba(0, 122, 255, 0.10);
+
+  --bg-canvas: #FFFFFF;
+  --bg-window: #FFFFFF;
+  --bg-header: #F5F5F7;
+  --bg-top-nav: var(--lg-chrome-bg);
+  --bg-sidebar: var(--lg-sidebar-bg);
   --bg-surface: #FFFFFF;
-  --bg-pill: #EFE8DE;
-  --bg-pill-hover: #E6DDD0;
-  --bg-action-pill: #ECE8E0;
-  --border-action-pill: #D8D1C4;
-  --bg-search: #E4DFD5;
-  --bg-bell: #FFFFFF;
-  --border-hairline: #E2D7C8;
-  --border-search: #D8D1C4;
-  --text-primary: #1E1814;
-  --text-secondary: #6B5D52;
-  --accent-primary: #C2410C;
-  --accent-primary-hover: #A83609;
-  --accent-tint: #FDECE2;
-  --upvote-bg: #FDF0EF;
-  --upvote-border: #F5C2BF;
-  --upvote-text: #E63228;
-  --downvote-bg: #EEF3FC;
-  --downvote-border: #BFCFF2;
-  --downvote-text: #3B6CDB;
-  --downvote-tint: #EEF3FC;
-  --downvote-ink: #3B6CDB;
-  --ai-bg: #FDFBF7;
-  --ai-border: #D97706;
-  --ai-secondary: #B45309;
-  --online-indicator: #22C55E;
-  --avatar-bg: #A16207;
+  --bg-surface-subtle: #FFFFFF;
+  --bg-pill: rgba(118, 118, 128, 0.08);
+  --bg-pill-hover: rgba(118, 118, 128, 0.14);
+  --bg-action-pill: transparent;
+  --border-action-pill: transparent;
+  --bg-search: rgba(118, 118, 128, 0.085);
+  --bg-bell: transparent;
+  --border-hairline: rgba(60, 60, 67, 0.09);
+  --border-strong: rgba(60, 60, 67, 0.18);
+  --border-search: rgba(60, 60, 67, 0.08);
+
+  --text-primary: #1D1D1F;
+  --text-secondary: #6E6E73;
+  --accent-primary: #007AFF;
+  --accent-primary-hover: #0066D6;
+  --accent-tint: rgba(0, 122, 255, 0.11);
+
+  --upvote-bg: rgba(255, 59, 48, 0.10);
+  --upvote-border: rgba(255, 59, 48, 0.24);
+  --upvote-text: #D70015;
+  --downvote-bg: rgba(0, 122, 255, 0.10);
+  --downvote-border: rgba(0, 122, 255, 0.24);
+  --downvote-text: #007AFF;
+  --downvote-tint: rgba(0, 122, 255, 0.10);
+  --downvote-ink: #007AFF;
+
+  --ai-bg: rgba(0, 122, 255, 0.075);
+  --ai-border: rgba(0, 122, 255, 0.20);
+  --ai-secondary: #0066D6;
+  --online-indicator: #34C759;
+  --avatar-bg: #007AFF;
   --avatar-ink: #FFFFFF;
+
+  /* Apple Micro-Luminance Control Gradients */
+  --grad-primary: linear-gradient(180deg, #1E8CFF 0%, #0070F0 100%);
+  --grad-primary-hover: linear-gradient(180deg, #3196FF 0%, #0A7AF5 100%);
+  --grad-primary-active: linear-gradient(180deg, #0066D6 0%, #0058B8 100%);
+  --grad-silver: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 245, 248, 0.72) 100%);
+  --grad-silver-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(236, 238, 244, 0.85) 100%);
+  --grad-silver-active: linear-gradient(180deg, rgba(232, 234, 240, 0.9) 0%, rgba(244, 245, 248, 0.9) 100%);
+  --grad-danger: rgba(255, 59, 48, 0.10);
+  --grad-danger-hover: rgba(255, 59, 48, 0.16);
+  --grad-inset: rgba(118, 118, 128, 0.085);
+  --grad-panel: #FFFFFF;
+  --grad-glass: transparent;
+  --grad-chrome: transparent;
+  --grad-selected: #007AFF;
+  --grad-sidebar: var(--lg-sidebar-bg);
+  --grad-dialog: var(--lg-sheet-bg);
+
+  /* Multi-Layered Apple Elevation */
+  --shadow-raised: inset 0 0.5px 0 rgba(255, 255, 255, 0.92), 0 1px 2px rgba(0, 0, 0, 0.07), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  --shadow-primary: inset 0 0.5px 0 rgba(255, 255, 255, 0.42), 0 1px 3px rgba(0, 0, 0, 0.14), 0 3px 10px rgba(0, 122, 255, 0.24);
+  --shadow-inset: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.06);
+  --shadow-panel: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 2px 10px rgba(0, 0, 0, 0.035);
+  --shadow-floating: 0 24px 60px rgba(0, 0, 0, 0.16), 0 4px 14px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --shadow-focus: 0 0 0 3.5px rgba(0, 122, 255, 0.28);
+
   color-scheme: light;
 }
 
+/* ==========================================================================
+   APPLE iOS 26 / macOS TAHOE DARK LIQUID GLASS (0.5px Specular Catch-Lights)
+   ========================================================================== */
 [data-theme="dark"] {
-  --bg-canvas: #120F0D;
-  --bg-header: #161210;
-  --bg-top-nav: #161210;
-  --bg-surface: #1C1714;
-  --bg-pill: #28211C;
-  --bg-pill-hover: #332A24;
-  --bg-action-pill: #28211C;
-  --border-action-pill: #3A2F27;
-  --bg-search: #221C18;
-  --bg-bell: #221C18;
-  --border-hairline: #3A2F27;
-  --border-search: #3A2F27;
-  --text-primary: #F7F3EE;
-  --text-secondary: #B5A89E;
-  --accent-primary: #EA580C;
-  --accent-primary-hover: #F97316;
-  --accent-tint: #331B0E;
-  --upvote-bg: #331B0E;
-  --upvote-border: #EA580C;
-  --upvote-text: #EA580C;
-  --downvote-bg: #1E293B;
-  --downvote-border: #3B82F6;
-  --downvote-text: #60A5FA;
-  --downvote-tint: #1E293B;
-  --downvote-ink: #60A5FA;
-  --ai-bg: #221C18;
-  --ai-border: #B45309;
-  --ai-secondary: #F59E0B;
-  --online-indicator: #22C55E;
-  --avatar-bg: #F59E0B;
+  --apple-blue: #0A84FF;
+  --apple-blue-hover: #3B9BFF;
+  --apple-green: #30D158;
+  --apple-orange: #FF9F0A;
+  --apple-red: #FF453A;
+  --apple-fill-tertiary: rgba(255, 255, 255, 0.075);
+  --apple-fill-secondary: rgba(255, 255, 255, 0.125);
+
+  --lg-chrome-bg: rgba(22, 22, 25, 0.68);
+  --lg-sidebar-bg: rgba(28, 28, 31, 0.78);
+  --lg-lens-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.08) 100%);
+  --lg-lens-tint-bg: linear-gradient(180deg, rgba(10, 132, 255, 0.26) 0%, rgba(10, 132, 255, 0.14) 100%);
+  --lg-sheet-bg: rgba(28, 28, 32, 0.95);
+  --lg-popover-bg: rgba(28, 28, 32, 0.97);
+  --lg-rim-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 38%, rgba(255, 255, 255, 0.02) 65%, rgba(255, 255, 255, 0.18) 100%);
+  --lg-lens-shadow: 0 4px 14px rgba(0, 0, 0, 0.42), inset 0 0.5px 0 rgba(255, 255, 255, 0.24), inset 0 -0.5px 0 rgba(0, 0, 0, 0.35);
+
+  --aqua-ink: #F5F5F7;
+  --aqua-muted: #98989D;
+  --aqua-accent: #0A84FF;
+  --aqua-border: rgba(255, 255, 255, 0.10);
+  --aqua-border-subtle: rgba(255, 255, 255, 0.07);
+  --aqua-canvas: #161618;
+  --aqua-white: #222224;
+  --aqua-success: #30D158;
+  --aqua-warning: #FF9F0A;
+  --aqua-danger: #FF453A;
+  --aqua-info: #0A84FF;
+  --aqua-green-tint: rgba(48, 209, 88, 0.16);
+  --aqua-amber-tint: rgba(255, 159, 10, 0.16);
+  --aqua-red-tint: rgba(255, 69, 58, 0.16);
+  --aqua-blue-tint: rgba(10, 132, 255, 0.16);
+
+  --bg-canvas: #161618;
+  --bg-window: #161618;
+  --bg-header: #1E1E20;
+  --bg-top-nav: var(--lg-chrome-bg);
+  --bg-sidebar: var(--lg-sidebar-bg);
+  --bg-surface: #222224;
+  --bg-surface-subtle: #222224;
+  --bg-pill: rgba(255, 255, 255, 0.075);
+  --bg-pill-hover: rgba(255, 255, 255, 0.125);
+  --bg-action-pill: transparent;
+  --border-action-pill: transparent;
+  --bg-search: rgba(255, 255, 255, 0.075);
+  --bg-bell: transparent;
+  --border-hairline: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-search: rgba(255, 255, 255, 0.09);
+
+  --text-primary: #F5F5F7;
+  --text-secondary: #98989D;
+  --accent-primary: #0A84FF;
+  --accent-primary-hover: #409CFF;
+  --accent-tint: rgba(10, 132, 255, 0.18);
+
+  --upvote-bg: rgba(255, 69, 58, 0.16);
+  --upvote-border: rgba(255, 69, 58, 0.34);
+  --upvote-text: #FF6961;
+  --downvote-bg: rgba(10, 132, 255, 0.16);
+  --downvote-border: rgba(10, 132, 255, 0.34);
+  --downvote-text: #409CFF;
+  --downvote-tint: rgba(10, 132, 255, 0.16);
+  --downvote-ink: #409CFF;
+
+  --ai-bg: rgba(10, 132, 255, 0.13);
+  --ai-border: rgba(10, 132, 255, 0.26);
+  --ai-secondary: #409CFF;
+  --online-indicator: #30D158;
+  --avatar-bg: #0A84FF;
   --avatar-ink: #FFFFFF;
+
+  --grad-primary: linear-gradient(180deg, #2492FF 0%, #0077ED 100%);
+  --grad-primary-hover: linear-gradient(180deg, #3A9EFF 0%, #0A84FF 100%);
+  --grad-primary-active: linear-gradient(180deg, #0071E3 0%, #0062C8 100%);
+  --grad-silver: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.06) 100%);
+  --grad-silver-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.09) 100%);
+  --grad-silver-active: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.11) 100%);
+  --grad-danger: rgba(255, 69, 58, 0.16);
+  --grad-danger-hover: rgba(255, 69, 58, 0.24);
+  --grad-inset: rgba(255, 255, 255, 0.07);
+  --grad-panel: #222224;
+  --grad-glass: transparent;
+  --grad-chrome: transparent;
+  --grad-selected: #0A84FF;
+  --grad-sidebar: var(--lg-sidebar-bg);
+  --grad-dialog: var(--lg-sheet-bg);
+
+  --shadow-raised: inset 0 0.5px 0 rgba(255, 255, 255, 0.14), 0 1px 3px rgba(0, 0, 0, 0.38);
+  --shadow-primary: inset 0 0.5px 0 rgba(255, 255, 255, 0.30), 0 1px 3px rgba(0, 0, 0, 0.42), 0 3px 12px rgba(10, 132, 255, 0.30);
+  --shadow-inset: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.35);
+  --shadow-panel: inset 0 0.5px 0 rgba(255, 255, 255, 0.09), 0 2px 12px rgba(0, 0, 0, 0.34), 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+  --shadow-floating: inset 0 0.5px 0 rgba(255, 255, 255, 0.16), 0 26px 64px rgba(0, 0, 0, 0.68), 0 0 0 0.5px rgba(255, 255, 255, 0.11);
+  --shadow-focus: 0 0 0 3.5px rgba(10, 132, 255, 0.36);
+
   color-scheme: dark;
 }
 
+/* ==========================================================================
+   BASE TYPOGRAPHY & OPTICAL HIERARCHY
+   ========================================================================== */
 @layer base {
   html {
     scroll-behavior: smooth;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   html,
   body {
+    margin: 0;
+    padding: 0;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: var(--font-sans);
@@ -93,11 +249,27 @@
   h3,
   .font-serif-display {
     text-wrap: balance;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    color: var(--text-primary);
+  }
+
+  article h2,
+  article h1 {
+    font-weight: 600 !important;
+    letter-spacing: -0.022em !important;
+    color: var(--text-primary) !important;
   }
 
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid var(--accent-primary);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: var(--shadow-focus);
+  }
+
+  .aqua-search-pill input:focus-visible,
+  .aqua-inset-input:focus-visible {
+    box-shadow: none;
   }
 
   code,
@@ -107,37 +279,580 @@
     font-family: var(--font-mono);
   }
 
-  .font-serif-display {
-    font-family: var(--font-display);
-    font-optical-sizing: auto;
-    letter-spacing: -0.015em;
-  }
-
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
+  select option {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
   }
 }
 
-/* Custom subtle scrollbar */
+/* ==========================================================================
+   LIQUID GLASS NAVIGATION & FLOATING CHROME (4-Ingredient Glass System)
+   ========================================================================== */
+
+/* Floating Liquid Glass Top Toolbar + Scroll Edge Soft Fade */
+.aqua-pinstripes,
+.aqua-tex-pinstripe {
+  background-color: var(--lg-chrome-bg);
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
+  border-bottom: 0.5px solid var(--border-hairline);
+  box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.35), 0 4px 16px rgba(0, 0, 0, 0.03);
+}
+
+[data-theme="dark"] .aqua-pinstripes,
+[data-theme="dark"] .aqua-tex-pinstripe {
+  box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.06), 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+/* Seamless Card Headers */
+.aqua-glass-header,
+.aqua-chrome-bar {
+  background-color: transparent;
+  border-bottom: 0.5px solid var(--border-hairline);
+}
+
+.aqua-glass-header h2,
+.aqua-chrome-bar h2 {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  color: var(--aqua-muted) !important;
+}
+
+/* Tahoe Vibrancy Source-List Sidebar */
+.aqua-sidebar-surface {
+  background-color: var(--lg-sidebar-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-right: 0.5px solid var(--border-hairline);
+}
+
+/* Sliding Optical Liquid Glass Lens (GPU-accelerated, zero nested backdrop-filter or mask warp) */
+.liquid-glass-lens {
+  background: var(--lg-lens-bg);
+  border: 0.5px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 1px 0 0 rgba(255, 255, 255, 0.45),
+    0 1px 3px rgba(0, 0, 0, 0.08),
+    0 0.5px 1px rgba(0, 0, 0, 0.05);
+  will-change: transform;
+}
+
+[data-theme="dark"] .liquid-glass-lens {
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.22),
+    inset 0.5px 0 0 rgba(255, 255, 255, 0.09),
+    0 2px 8px rgba(0, 0, 0, 0.36);
+}
+
+.liquid-glass-lens-tinted {
+  background: var(--lg-lens-tint-bg);
+  border: 0.5px solid rgba(0, 122, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 1px 0 0 rgba(255, 255, 255, 0.38),
+    0 1px 4px rgba(0, 122, 255, 0.10);
+}
+
+[data-theme="dark"] .liquid-glass-lens-tinted {
+  border: 0.5px solid rgba(10, 132, 255, 0.34);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.18),
+    inset 0.5px 0 0 rgba(255, 255, 255, 0.08),
+    0 2px 8px rgba(10, 132, 255, 0.18);
+}
+
+/* Seamless Content Layer Cards (Crisp, High Contrast per HIG) */
+.aqua-panel,
+.aqua-window {
+  background-color: var(--bg-surface);
+  border: none;
+  box-shadow: var(--shadow-panel);
+}
+
+.aqua-card {
+  background-color: var(--bg-surface);
+  border: 0.5px solid var(--border-hairline);
+  box-shadow: var(--shadow-panel);
+  transition: border-color 150ms ease;
+}
+
+.aqua-card:hover {
+  border-color: var(--border-strong);
+}
+
+/* Liquid Glass Floating Sheets, Modals & Popovers (High-Legibility Frosted Surface) */
+.aqua-dialog {
+  background-color: var(--lg-sheet-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 0.5px solid rgba(255, 255, 255, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 1px 0 0 rgba(255, 255, 255, 0.38),
+    var(--shadow-floating);
+  will-change: transform, opacity;
+}
+
+.aqua-popover,
+.aqua-menu {
+  background-color: var(--lg-popover-bg);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 0.5px solid rgba(60, 60, 67, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 20px 50px rgba(0, 0, 0, 0.16),
+    0 4px 14px rgba(0, 0, 0, 0.08);
+  will-change: transform, opacity;
+}
+
+[data-theme="dark"] .aqua-dialog,
+[data-theme="dark"] .aqua-popover,
+[data-theme="dark"] .aqua-menu {
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.22),
+    inset 0.5px 0 0 rgba(255, 255, 255, 0.09),
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    0 4px 14px rgba(0, 0, 0, 0.40);
+}
+
+/* ==========================================================================
+   LIQUID GLASS BUTTONS & TACTILE CONTROLS
+   (Zero CSS transform transitions on motion-driven buttons to prevent frame-fighting)
+   ========================================================================== */
+
+.aqua-btn-primary,
+.aqua-btn-blue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  background: var(--grad-primary);
+  border: none;
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: var(--shadow-primary);
+  transition: filter 130ms ease, box-shadow 150ms ease;
+  cursor: pointer;
+}
+
+.aqua-btn-primary:hover:not(:disabled),
+.aqua-btn-blue:hover:not(:disabled) {
+  background: var(--grad-primary-hover);
+}
+
+.aqua-btn-primary:active:not(:disabled),
+.aqua-btn-blue:active:not(:disabled) {
+  background: var(--grad-primary-active);
+}
+
+.aqua-btn-primary:disabled,
+.aqua-btn-blue:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.aqua-btn-silver,
+.aqua-btn-graphite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  background: var(--grad-silver);
+  border: none;
+  color: var(--aqua-ink);
+  font-weight: 500;
+  box-shadow: var(--shadow-raised);
+  transition: background 130ms ease, box-shadow 150ms ease;
+  cursor: pointer;
+}
+
+.aqua-btn-silver:hover:not(:disabled),
+.aqua-btn-graphite:hover:not(:disabled) {
+  background: var(--grad-silver-hover);
+}
+
+.aqua-btn-silver:active:not(:disabled),
+.aqua-btn-graphite:active:not(:disabled) {
+  background: var(--grad-silver-active);
+}
+
+.aqua-btn-silver:disabled,
+.aqua-btn-graphite:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.aqua-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  background: var(--grad-danger);
+  border: none;
+  color: var(--aqua-danger);
+  font-weight: 600;
+  transition: transform 240ms var(--spring-bouncy), background-color 150ms ease;
+  cursor: pointer;
+}
+
+.aqua-btn-danger:hover:not(:disabled) {
+  background: var(--grad-danger-hover);
+}
+
+.aqua-btn-danger:active:not(:disabled) {
+  transform: scale(0.955);
+}
+
+/* ==========================================================================
+   SIDEBAR ITEMS & SEGMENTED CONTROLS
+   ========================================================================== */
+
+.aqua-source-item {
+  color: var(--aqua-ink);
+  border-radius: 9px;
+  transition: background-color 140ms ease;
+}
+
+.aqua-source-item:hover {
+  background-color: var(--apple-fill-tertiary);
+}
+
+.aqua-source-active {
+  color: var(--aqua-accent) !important;
+  border-radius: 9px;
+}
+
+/* Liquid Glass Recessed Segmented Track */
+.aqua-segmented {
+  align-items: center;
+  padding: 2.5px;
+  gap: 2px;
+  border-radius: 10px;
+  background-color: var(--apple-fill-tertiary);
+  box-shadow: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.06);
+  border: none;
+}
+
+[data-theme="dark"] .aqua-segmented {
+  box-shadow: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.35);
+}
+
+.aqua-segmented-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.24rem 0.78rem;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--aqua-muted);
+  border-radius: 7.5px;
+  border: none;
+  background: transparent;
+  transition: color 160ms ease;
+  cursor: pointer;
+}
+
+.aqua-segmented-item:hover:not(.aqua-segmented-active) {
+  color: var(--aqua-ink);
+}
+
+.aqua-segmented-active {
+  color: var(--aqua-ink);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   SEARCH FIELD, INPUTS, SYSTEM GREEN SWITCH & PROGRESS
+   ========================================================================== */
+
+.aqua-search-pill {
+  background-color: var(--bg-search);
+  border: 0.5px solid var(--border-search);
+  border-radius: 9999px;
+  box-shadow: var(--shadow-inset);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 220ms var(--spring-smooth);
+}
+
+.aqua-search-pill:focus-within {
+  background-color: var(--bg-surface);
+  border-color: var(--aqua-accent);
+  box-shadow: var(--shadow-focus);
+}
+
+.aqua-inset-input,
+.aqua-input {
+  background-color: var(--bg-search);
+  border: 0.5px solid var(--border-search);
+  border-radius: 10px;
+  color: var(--aqua-ink);
+  box-shadow: var(--shadow-inset);
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 200ms var(--spring-smooth);
+}
+
+.aqua-inset-input:focus,
+.aqua-input:focus {
+  background-color: var(--bg-surface);
+  border-color: var(--aqua-accent);
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+.aqua-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 42px;
+  height: 26px;
+  border-radius: 9999px;
+  padding: 2px;
+  background-color: rgba(120, 120, 128, 0.22);
+  border: none;
+  transition: background-color 220ms var(--spring-smooth);
+  cursor: pointer;
+}
+
+.aqua-switch[data-checked="true"] {
+  background-color: var(--apple-green);
+}
+
+.aqua-switch-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.06);
+  transition: transform 280ms var(--spring-bouncy);
+}
+
+.aqua-switch[data-checked="true"] .aqua-switch-thumb {
+  transform: translateX(16px);
+}
+
+.aqua-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: var(--apple-fill-tertiary);
+  overflow: hidden;
+}
+
+.aqua-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--grad-primary);
+  transition: width 360ms var(--spring-smooth);
+}
+
+/* ==========================================================================
+   QUIET GHOST POST ACTIONS + SYMBOL BOUNCE + AI INTELLIGENCE PILL
+   ========================================================================== */
+
+.aqua-action-pill {
+  background-color: transparent;
+  border: none;
+  color: var(--aqua-muted);
+  transition: background-color 140ms ease;
+}
+
+.aqua-action-pill:hover {
+  background-color: var(--apple-fill-tertiary);
+  color: var(--aqua-ink);
+}
+
+.aqua-pill-ai {
+  background-color: var(--ai-bg);
+  border: 0.5px solid var(--ai-border);
+  color: var(--ai-secondary);
+  transition: background-color 150ms ease, box-shadow 160ms ease;
+}
+
+.aqua-pill-ai:hover {
+  background-color: rgba(0, 122, 255, 0.13);
+  box-shadow: 0 2px 10px rgba(0, 122, 255, 0.16);
+}
+
+[data-theme="dark"] .aqua-pill-ai:hover {
+  background-color: rgba(10, 132, 255, 0.22);
+  box-shadow: 0 2px 12px rgba(10, 132, 255, 0.26);
+}
+
+.aqua-badge-neutral { background-color: var(--bg-pill); border: none; color: var(--aqua-muted); }
+.aqua-badge-info { background-color: var(--aqua-blue-tint); border: none; color: var(--aqua-info); }
+.aqua-badge-success { background-color: var(--aqua-green-tint); border: none; color: var(--aqua-success); }
+.aqua-badge-warning { background-color: var(--aqua-amber-tint); border: none; color: var(--aqua-warning); }
+.aqua-badge-danger { background-color: var(--aqua-red-tint); border: none; color: var(--aqua-danger); }
+
+.aqua-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.44rem 0.72rem;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--aqua-ink);
+  border-radius: 7px;
+  transition: background-color 120ms ease, color 120ms ease;
+  cursor: pointer;
+}
+
+.aqua-menu-item:hover {
+  background-color: var(--aqua-accent);
+  color: #FFFFFF;
+}
+
+.aqua-menu-item-danger {
+  color: var(--aqua-danger);
+}
+
+.aqua-menu-item-danger:hover {
+  background-color: var(--aqua-red-tint);
+  color: var(--aqua-danger);
+}
+
+.aqua-traffic-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  display: inline-block;
+  transition: transform 200ms var(--spring-bouncy), filter 120ms ease;
+}
+
+.aqua-traffic-dot:hover {
+  transform: scale(1.1);
+  filter: brightness(0.94);
+}
+
+.aqua-traffic-red { background-color: #FF5F57; border: 0.5px solid rgba(0, 0, 0, 0.12); }
+.aqua-traffic-yellow { background-color: #FEBC2E; border: 0.5px solid rgba(0, 0, 0, 0.12); }
+.aqua-traffic-green { background-color: #28C840; border: 0.5px solid rgba(0, 0, 0, 0.12); }
+
+/* Thin Apple Overlay Scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: var(--border-hairline);
+  background: rgba(120, 120, 128, 0.28);
   border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-secondary);
+  background: rgba(120, 120, 128, 0.48);
+  background-clip: content-box;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ==========================================================================
+   GLOBAL APPLE TAHOE VISUAL REFINEMENTS (Zero layout/structure changes)
+   ========================================================================== */
+
+input[type="text"].border,
+input[type="email"].border,
+input[type="password"].border,
+input[type="url"].border,
+textarea.border,
+select.border {
+  background-color: var(--bg-search) !important;
+  border-color: var(--border-search) !important;
+  box-shadow: var(--shadow-inset);
+}
+
+input[type="text"].border:focus,
+input[type="email"].border:focus,
+input[type="password"].border:focus,
+input[type="url"].border:focus,
+textarea.border:focus,
+select.border:focus {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--aqua-accent) !important;
+  box-shadow: var(--shadow-focus);
+}
+
+[role="dialog"] {
+  background-color: var(--lg-sheet-bg) !important;
+  backdrop-filter: blur(34px) saturate(200%);
+  -webkit-backdrop-filter: blur(34px) saturate(200%);
+  border: none !important;
+  box-shadow: var(--shadow-floating) !important;
+}
+
+button[style*="var(--accent-primary)"].rounded-full,
+a[style*="var(--accent-primary)"].rounded-full {
+  background: var(--grad-primary) !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  box-shadow: var(--shadow-primary) !important;
+  transition: transform 240ms var(--spring-bouncy), filter 150ms ease;
+}
+
+button[style*="var(--accent-primary)"].rounded-full:active,
+a[style*="var(--accent-primary)"].rounded-full:active {
+  transform: scale(0.955);
+}
+
+section.rounded-2xl.border,
+div.rounded-2xl.border {
+  background-color: var(--bg-surface);
+  border: none !important;
+  box-shadow: var(--shadow-panel);
+}
+
+/* ==========================================================================
+   ACCESSIBILITY SAFEGUARDS (HIG Non-Negotiables)
+   ========================================================================== */
+@media (prefers-reduced-transparency: reduce) {
+  .aqua-pinstripes,
+  .aqua-sidebar-surface,
+  .aqua-dialog,
+  .aqua-popover,
+  .aqua-menu,
+  .liquid-glass-lens,
+  [role="dialog"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-strong) !important;
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .aqua-pinstripes,
+  .aqua-sidebar-surface,
+  .aqua-dialog,
+  .aqua-popover {
+    background-color: var(--bg-surface);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {

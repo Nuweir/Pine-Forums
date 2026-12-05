@@ -91,13 +91,7 @@ export const RightSidebar: React.FC = () => {
       {/* 1. Community Contextual Sidebar */}
       {activeCommunity && (
         <>
-          <section
-            className="rounded-[16px] border p-5 space-y-4"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-hairline)',
-            }}
-          >
+          <section className="aqua-panel rounded-[12px] p-5 space-y-4">
             {/* Header with Join button */}
             <div className="flex items-center justify-between gap-2">
               <Link
@@ -123,20 +117,11 @@ export const RightSidebar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => toggleJoinCommunity(activeCommunity.name)}
-                className="h-7 px-3.5 rounded-full text-[11px] font-semibold border shrink-0 cursor-pointer"
-                style={
+                className={`h-7 px-3.5 rounded-full text-[11px] font-semibold shrink-0 cursor-pointer ${
                   joinedCommunities.includes(activeCommunity.name)
-                    ? {
-                        backgroundColor: 'var(--accent-tint)',
-                        borderColor: 'var(--ai-secondary)',
-                        color: 'var(--ai-secondary)',
-                      }
-                    : {
-                        backgroundColor: 'var(--accent-primary)',
-                        borderColor: 'var(--accent-primary)',
-                        color: '#FFFFFF',
-                      }
-                }
+                    ? 'aqua-btn-silver'
+                    : 'aqua-btn-primary'
+                }`}
               >
                 {joinedCommunities.includes(activeCommunity.name) ? 'Joined' : 'Join'}
               </button>
@@ -774,113 +759,94 @@ export const RightSidebar: React.FC = () => {
       {!activeCommunity && !activeProfileUser && (
         <>
           {/* POPULAR COMMUNITIES Card */}
-          <section
-            className="rounded-[16px] border p-5"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-hairline)',
-            }}
-          >
-            <h2
-              className="text-[9px] font-bold tracking-[0.06em] uppercase mb-4"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              POPULAR COMMUNITIES
-            </h2>
-
-            <div className="space-y-3.5">
-              {popularCommunities.map((comm, idx) => {
-                const isJoined = joinedCommunities.includes(comm.name);
-                return (
-                  <div key={comm.id} className="flex items-center justify-between gap-2.5">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className="w-3 font-serif-display font-normal text-[12px] tabular-nums shrink-0"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        {idx + 1}
-                      </span>
-                      <CommunityAvatar community={comm} size="md" />
-                      <div className="min-w-0">
-                        <Link
-                          to={`/p/${comm.name}`}
-                          className="block text-[11px] font-bold truncate hover:underline"
-                          style={{ color: 'var(--text-primary)' }}
-                        >
-                          {comm.displayName}
-                        </Link>
-                        <span className="block text-[9px] tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-                          {comm.memberCountLabel}
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleJoinCommunity(comm.name)}
-                      className="shrink-0 w-[54px] h-[25px] rounded-full text-[9px] font-bold border transition-all duration-150 active:scale-95 cursor-pointer flex items-center justify-center"
-                      style={
-                        isJoined
-                          ? {
-                              backgroundColor: 'var(--accent-tint)',
-                              borderColor: 'var(--ai-secondary)',
-                              color: 'var(--ai-secondary)',
-                            }
-                          : {
-                              backgroundColor: 'var(--bg-surface)',
-                              borderColor: 'var(--border-action-pill)',
-                              color: 'var(--text-primary)',
-                            }
-                      }
-                    >
-                      {isJoined ? 'Joined' : '+ Join'}
-                    </button>
-                  </div>
-                );
-              })}
+          <section className="aqua-panel rounded-[12px] overflow-hidden">
+            <div className="aqua-glass-header px-4 py-2.5">
+              <h2
+                className="text-[10px] font-bold tracking-[0.06em] uppercase"
+                style={{ color: 'var(--aqua-ink)' }}
+              >
+                POPULAR COMMUNITIES
+              </h2>
             </div>
 
-            <div
-              className="mt-4 pt-3 border-t"
-              style={{ borderColor: 'var(--border-hairline)' }}
-            >
-              <Link
-                to="/explore"
-                className="text-[11px] font-semibold hover:underline inline-flex items-center gap-1"
-                style={{ color: 'var(--accent-primary)' }}
+            <div className="p-4">
+              <div className="space-y-3.5">
+                {popularCommunities.map((comm, idx) => {
+                  const isJoined = joinedCommunities.includes(comm.name);
+                  return (
+                    <div key={comm.id} className="flex items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className="w-3 font-serif-display font-normal text-[12px] tabular-nums shrink-0"
+                          style={{ color: 'var(--text-secondary)' }}
+                        >
+                          {idx + 1}
+                        </span>
+                        <CommunityAvatar community={comm} size="md" />
+                        <div className="min-w-0">
+                          <Link
+                            to={`/p/${comm.name}`}
+                            className="block text-[11.5px] font-bold truncate hover:underline"
+                            style={{ color: 'var(--text-primary)' }}
+                          >
+                            {comm.displayName}
+                          </Link>
+                          <span className="block text-[9.5px] tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+                            {comm.memberCountLabel}
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleJoinCommunity(comm.name)}
+                        className={`shrink-0 w-[58px] h-[25px] rounded-full text-[10px] font-semibold cursor-pointer flex items-center justify-center ${
+                          isJoined ? 'aqua-btn-silver' : 'aqua-btn-primary'
+                        }`}
+                      >
+                        {isJoined ? 'Joined' : '+ Join'}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div
+                className="mt-4 pt-3 border-t"
+                style={{ borderColor: 'var(--border-hairline)' }}
               >
-                See more communities →
-              </Link>
+                <Link
+                  to="/explore"
+                  className="text-[11px] font-semibold hover:underline inline-flex items-center gap-1"
+                  style={{ color: 'var(--accent-primary)' }}
+                >
+                  See more communities →
+                </Link>
+              </div>
             </div>
           </section>
 
           {/* RECENT POSTS Card */}
           {recentPosts.length > 0 && (
-            <section
-              className="rounded-[16px] border p-5"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-hairline)',
-              }}
-            >
-              <div className="flex items-center justify-between mb-3.5">
+            <section className="aqua-panel rounded-[12px] overflow-hidden">
+              <div className="aqua-chrome-bar border-b px-4 py-2.5 flex items-center justify-between">
                 <h2
-                  className="text-[9px] font-bold tracking-[0.06em] uppercase"
-                  style={{ color: 'var(--text-secondary)' }}
+                  className="text-[10px] font-bold tracking-[0.06em] uppercase"
+                  style={{ color: 'var(--aqua-ink)' }}
                 >
                   RECENT POSTS
                 </h2>
                 <button
                   type="button"
                   onClick={clearRecentPosts}
-                  className="text-[9px] font-bold hover:underline cursor-pointer"
-                  style={{ color: 'var(--ai-secondary)' }}
+                  className="text-[10px] font-bold hover:underline cursor-pointer"
+                  style={{ color: 'var(--accent-primary)' }}
                 >
                   Clear
                 </button>
               </div>
 
-              <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
+              <div className="p-4 divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
                 {recentPosts.map((post, i) => (
                   <Link
                     key={post.id}

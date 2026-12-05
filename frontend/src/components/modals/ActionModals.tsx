@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../../context/AppContext';
+import { APPLE_BACKDROP_TRANSITION, APPLE_SHEET_VARIANTS } from '../../utils/appleMotion';
 import { AwardTypeIcon, CheckIcon, CloseIcon } from '../icons/PineIcons';
 import { StyleAvatarModal } from './StyleAvatarModal';
 
@@ -54,21 +56,29 @@ export const ActionModals: React.FC = () => {
   return (
     <>
       {/* 1. Give Award Modal */}
-      {awardTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
-            onClick={() => setAwardTarget(null)}
-          />
-          <div
-            role="dialog"
-            aria-label="Give Award"
-            className="relative w-full max-w-md rounded-2xl border p-6 shadow-xl z-10"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-hairline)',
+      <AnimatePresence>
+        {awardTarget && (
+          <motion.div
+            key="award-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={APPLE_BACKDROP_TRANSITION}
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setAwardTarget(null);
             }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[3px]"
           >
+            <motion.div
+              key="award-dialog"
+              role="dialog"
+              aria-label="Give Award"
+              variants={APPLE_SHEET_VARIANTS}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="aqua-dialog relative w-full max-w-md rounded-2xl p-6 z-10"
+            >
             <div className="flex items-center justify-between mb-3">
               <h2 className="font-serif-display text-xl font-bold">Give an Award</h2>
               <button
@@ -145,26 +155,35 @@ export const ActionModals: React.FC = () => {
                 <span>Give {selectedAward.label}</span>
               </button>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* 2. Report Modal */}
-      {reportTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
-            onClick={() => setReportTarget(null)}
-          />
-          <div
-            role="dialog"
-            aria-label="Submit a report"
-            className="relative w-full max-w-md rounded-2xl border p-6 shadow-xl z-10"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-hairline)',
+      <AnimatePresence>
+        {reportTarget && (
+          <motion.div
+            key="report-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={APPLE_BACKDROP_TRANSITION}
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setReportTarget(null);
             }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[3px]"
           >
+            <motion.div
+              key="report-dialog"
+              role="dialog"
+              aria-label="Submit a report"
+              variants={APPLE_SHEET_VARIANTS}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="aqua-dialog relative w-full max-w-md rounded-2xl p-6 z-10"
+            >
             <div className="flex items-center justify-between mb-2">
               <h2 className="font-serif-display text-xl font-bold">Submit a report</h2>
               <button
@@ -232,26 +251,35 @@ export const ActionModals: React.FC = () => {
                 Submit Report
               </button>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* 3. Crosspost Modal */}
-      {crosspostTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
-            onClick={() => setCrosspostTarget(null)}
-          />
-          <div
-            role="dialog"
-            aria-label="Crosspost to a community"
-            className="relative w-full max-w-md rounded-2xl border p-6 shadow-xl z-10"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-hairline)',
+      <AnimatePresence>
+        {crosspostTarget && (
+          <motion.div
+            key="crosspost-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={APPLE_BACKDROP_TRANSITION}
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setCrosspostTarget(null);
             }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[3px]"
           >
+            <motion.div
+              key="crosspost-dialog"
+              role="dialog"
+              aria-label="Crosspost to a community"
+              variants={APPLE_SHEET_VARIANTS}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="aqua-dialog relative w-full max-w-md rounded-2xl p-6 z-10"
+            >
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-serif-display text-xl font-bold">Crosspost to a community</h2>
               <button
@@ -331,9 +359,10 @@ export const ActionModals: React.FC = () => {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* 4. Style Avatar Modal */}
       <StyleAvatarModal />
