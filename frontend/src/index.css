@@ -861,3 +861,73 @@ div.rounded-2xl.border {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   NATIVE macOS DESKTOP CURSORS (antiden/macOS-cursors-for-Windows)
+   Official Sierra+ With Shadow 32x32 RGBA assets with calibrated hotspots.
+   ========================================================================== */
+@media (pointer: fine) {
+  html,
+  body {
+    cursor: url('/assets/cursors/Normal.png') 3 2, default;
+  }
+
+  a,
+  button,
+  select,
+  summary,
+  label[for],
+  [role="button"],
+  [role="switch"],
+  [role="tab"],
+  [role="menuitem"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  input[type="color"],
+  .cursor-pointer {
+    cursor: url('/assets/cursors/Link.png') 7 3, pointer !important;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  input[type="search"],
+  input[type="url"],
+  input[type="number"],
+  textarea,
+  [contenteditable="true"],
+  .cursor-text {
+    cursor: url('/assets/cursors/Text.png') 16 16, text !important;
+  }
+
+  .cursor-zoom-in {
+    cursor: url('/assets/cursors/Zoom-in.png') 8 8, zoom-in !important;
+  }
+
+  .cursor-zoom-out {
+    cursor: url('/assets/cursors/Zoom-out.png') 8 8, zoom-out !important;
+  }
+
+  .cursor-grab {
+    cursor: url('/assets/cursors/Pan.png') 8 8, grab !important;
+  }
+
+  .cursor-grabbing {
+    cursor: url('/assets/cursors/Closehand.png') 8 8, grabbing !important;
+  }
+
+  .cursor-help {
+    cursor: url('/assets/cursors/Help.png') 3 2, help !important;
+  }
+
+  .cursor-move {
+    cursor: url('/assets/cursors/Move.png') 16 16, move !important;
+  }
+
+  :disabled,
+  [aria-disabled="true"],
+  .cursor-not-allowed {
+    cursor: url('/assets/cursors/Unavailable.png') 8 8, not-allowed !important;
+  }
+}
