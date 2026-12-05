@@ -10,6 +10,7 @@ use Pine\Config\RedisClient;
 use Pine\Controllers\AuthController;
 use Pine\Controllers\CommentController;
 use Pine\Controllers\CommunityController;
+use Pine\Controllers\PostController;
 use Pine\Controllers\PostSummaryController;
 use Pine\Controllers\SearchController;
 use Pine\Controllers\SocialController;
@@ -53,12 +54,24 @@ $router->post('/api/users/:username/follow', [$userController, 'toggleFollow']);
 $socialController = new SocialController();
 $router->post('/api/social/:list/:itemId', [$socialController, 'toggle']);
 
-$postSummaryController = new PostSummaryController();
-$router->post('/api/posts/:postId/summary', [$postSummaryController, 'summarize']);
-
 $mongoClient = MongoConnection::client();
 $mongoDb = MongoConnection::db();
 $voteService = new VoteService($mongoClient, $mongoDb);
+
+$postController = new PostController($mongoClient, $mongoDb, $voteService);
+$router->get('/api/posts', [$postController, 'list']);
+$router->post('/api/posts', [$postController, 'create']);
+$router->get('/api/posts/:postId', [$postController, 'show']);
+$router->patch('/api/posts/:postId', [$postController, 'update']);
+$router->delete('/api/posts/:postId', [$postController, 'delete']);
+$router->post('/api/posts/:postId/vote', [$postController, 'vote']);
+$router->post('/api/posts/:postId/poll-vote', [$postController, 'votePoll']);
+$router->post('/api/posts/:postId/award', [$postController, 'award']);
+$router->post('/api/posts/:postId/crosspost', [$postController, 'crosspost']);
+$router->post('/api/posts/:postId/moderate', [$postController, 'moderate']);
+
+$postSummaryController = new PostSummaryController();
+$router->post('/api/posts/:postId/summary', [$postSummaryController, 'summarize']);
 
 $communityController = new CommunityController($mongoClient, $mongoDb);
 $router->get('/api/communities', [$communityController, 'index']);
